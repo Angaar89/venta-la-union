@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0e27">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Calculadora de venta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<style>
+  :root { --ambar: #f59e0b; --ambar-claro: #fcd34d; --marino: #0a0e27; --marino-2: #151a3a; --texto: #1f2433; --texto-2: #5b6072; --verde: #047857; --rojo: #b91c1c; --borde: #e7e2db; --radio: 16px; --brasa: linear-gradient(145deg, #f59e0b 0%, #d97706 45%, #b45309 100%); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f3f1ee; color: var(--texto); }
+  button, input { font-family: inherit; }
+  .hoja { max-width: 460px; margin: 0 auto; padding: 32px 18px; }
+  .hoja h1 { font-size: 1.5rem; margin-bottom: 4px; } .hoja p { color: var(--texto-2); line-height: 1.5; margin-bottom: 16px; }
+  .hoja label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .hoja input { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 14px; font-size: 1.05rem; margin-bottom: 12px; background: #fff; }
+  .boton { display: block; width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); font-weight: 700; font-size: 1rem; margin-bottom: 10px; cursor: pointer; }
+  .boton.fuerte { background: var(--marino); border-color: var(--marino); color: #fff; } .boton:disabled { opacity: .5; }
+  .fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--borde); font-size: .92rem; } .fila:last-child { border-bottom: 0; }
+  .fila .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .fila small { display: block; color: var(--texto-2); font-size: .76rem; } .gris { color: #6b7280; }
+  .vacio { border: 1px dashed var(--borde); border-radius: var(--radio); padding: 18px; text-align: center; color: var(--texto-2); }
+  .error { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; font-size: .9rem; margin-bottom: 12px; }
+  .cargando { text-align: center; padding: 28px; color: var(--texto-2); }
+  .giro { width: 28px; height: 28px; border: 3px solid #e5e7eb; border-top-color: var(--ambar); border-radius: 50%; margin: 0 auto 10px; animation: giro .8s linear infinite; } @keyframes giro { to { transform: rotate(360deg); } }
+  /* los iconos que usa la calculadora, sin depender de otro sitio */
+  .fa-solid { display: inline-block; width: 1.1em; height: 1.1em; background: currentColor; vertical-align: -.15em; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
+  .fa-microphone { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='8.5' y='2' width='7' height='12' rx='3.5'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3.5M8 21.5h8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-arrow-left { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H5M11 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .fa-receipt { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14v18l-2.3-1.6L14.4 21 12 19.4 9.600 21l-2.300-1.600L5 21zM8.500 8h7M8.500 12h7' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-keyboard { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='5' width='20' height='14' rx='2.500' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M8 15h8' stroke='%23000' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-delete-left { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5h13v14H8l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-plus { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23000' stroke-width='2.800' stroke-linecap='round'/%3E%3C/svg%3E"); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+  // Lo que en la miniapp pone Apps Script: entrar, pantallas y llamadas al Central (venta_voz_datos.js → doPost).
+  (function () {
+    'use strict';
+    const API = 'https://script.google.com/macros/s/AKfycbxOSo1ReS6z4w0jN-7Dd-Xi_C0FJvss0xPe1JTQDUDxl_thkdeUHfDnmBQ1eC7iYvtR/exec', CUAL = API.slice(-17, -5), LL = 'vz_sesion_' + CUAL, $ = id => document.getElementById(id), app = $('app');
+    const esc = t => String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let ses = null, practica = false, atras = null;
+    try { ses = JSON.parse(localStorage.getItem(LL)); } catch (e) { /* sin memoria: pide contraseña */ }
+    const guardar = s => { ses = s; try { if (s) localStorage.setItem(LL, JSON.stringify(s)); else localStorage.removeItem(LL); } catch (e) { /* sólo dura esta vez */ } };
+
+    async function pedir(f, a) {
+      const corta = new AbortController(), t = setTimeout(() => corta.abort(), 45000);
+      try {   // text/plain: Apps Script no contesta la consulta previa que pide el navegador con JSON
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ f, a }), credentials: 'omit', signal: corta.signal });
+        if (!r.ok) throw new Error('No hay conexión con el sistema.');
+        return await r.json();
+      } finally { clearTimeout(t); }
+    }
+    const CAT = 'vz_catalogo_' + CUAL; let DEMO = [], ventasDemo = [];   // conectada no trae productos: se practica con el catálogo que bajó al entrar
+    try { if (API) DEMO = JSON.parse(localStorage.getItem(CAT)) || []; } catch (e) { /* sin memoria */ }
+    const demo = { maVentaInicio: () => ({ success: true, productos: DEMO, alias: {}, puntos: ['Práctica: no se guarda'], punto: 'Práctica: no se guarda' }), maVentaAprender: () => ({ success: true }),
+      maVentaGuardar: l => { ventasDemo = l.concat(ventasDemo); return { success: true, guardadas: l.map(x => x.id), rechazadas: {} }; },
+      maVentasHoy: () => ({ success: true, ventas: ventasDemo.map(x => ({ id: x.id, hora: new Date(x.momento).toTimeString().slice(0, 5), punto: x.punto, metodo: x.metodo, total: x.total, cancelada: !!x.no, texto: x.items.map(i => i[1] + ' ' + DEMO.find(p => p[0] === i[0])[1]).join(', ') })) }),
+      maVentaCancelar: id => { ventasDemo.find(x => x.id === id).no = true; return { success: true }; } };
+
+    function pantalla(html, alRegresar) { atras = alRegresar || null; if (atras && !(history.state && history.state.vz)) history.pushState({ vz: 1 }, ''); app.innerHTML = html; }
+    window.addEventListener('popstate', () => { if (!atras) return; const f = atras; f(); if (atras) history.pushState({ vz: 1 }, ''); });
+    const vista = (titulo, html) => pantalla('<div class="hoja"><h1>' + esc(titulo) + '</h1>' + html + '</div>', inicio);
+
+    const MA_API = window.MA_API = { esc, vista, pantalla, inicio, usuario: ses ? ses.usuario : { nombre: '' }, ambiente: ses ? ses.ambiente : '', token: () => (ses ? ses.token : ''),
+      llamar: async (f, token, ...a) => {
+        if (practica) return demo[f](...a);
+        const mia = ses, r = await pedir(f, [token].concat(a));
+        if (r && r.sesion === false && ses === mia) { guardar(null); entrar('Tu sesión terminó. Entra otra vez: lo que capturaste sigue en este celular.'); }
+        if (f === 'maVentaInicio' && r && r.success) { DEMO = r.productos; try { localStorage.setItem(CAT, JSON.stringify(DEMO)); } catch (e) { /* sólo dura esta vez */ } }
+        return r;
+      } };
+
+    function abrir(modoPractica) {
+      practica = modoPractica; MA_API.usuario = practica ? { nombre: 'Modo práctica' } : ses.usuario; MA_API.ambiente = practica ? 'PRACTICA2' : ses.ambiente;
+      window.VentaVoz.abrir();
+    }
+    const deMentiras = () => { if (!$('practicar')) return; $('practicar').addEventListener('click', () => abrir(true)); };
+    function entrar(aviso) {
+      practica = false;
+      pantalla('<div class="hoja"><h1>Calculadora de venta</h1><p>Panadería La Unión</p>' + (aviso ? '<div class="error" role="alert">' + esc(aviso) + '</div>' : '') +
+        (API ? '<form id="f"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required><button class="boton fuerte" id="ir">Entrar</button></form>' : '<p>Esta versión es sólo para probar el micrófono. Todavía no guarda ventas.</p>') +
+        (API ? '' : '<button class="boton fuerte" id="practicar">Practicar sin guardar</button>') + '</div>');
+      deMentiras();
+      if (API) $('f').addEventListener('submit', async e => {
+        e.preventDefault(); const b = $('ir'), clave = $('clave').value; b.disabled = true; b.textContent = 'Entrando…';
+        let r; try { r = await pedir('entrar', [clave]); } catch (x) { r = { error: 'No hay conexión. Intenta de nuevo.' }; }
+        if (r && r.success) { guardar({ token: r.token, usuario: r.usuario, ambiente: r.ambiente }); abrir(false); } else entrar(r && r.error || 'No se pudo entrar.');
+      });
+    }
+    function inicio() {
+      if (!ses) return entrar();
+      practica = false;
+      pantalla('<div class="hoja"><h1>Hola, ' + esc(ses.usuario.nombre) + '</h1><p>Calculadora de venta' + (ses.ambiente === 'PRUEBA' ? ' · Copia de prueba' : '') + '</p><button class="boton fuerte" id="abrir">Abrir calculadora</button>' + (DEMO.length ? '<button class="boton" id="practicar">Practicar sin guardar</button>' : '') + '<button class="boton" id="salir">Salir</button></div>');
+      $('abrir').addEventListener('click', () => abrir(false)); deMentiras();
+      $('salir').addEventListener('click', () => { pedir('salir', [ses.token]).catch(() => { /* la sesión vence sola */ }); guardar(null); entrar(); });
+    }
+    window.addEventListener('DOMContentLoaded', () => { if (ses && API) abrir(false); else entrar(); });
+    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { /* sin copia para abrir sin señal */ });
+  })();
+</script>
+<style>
+  .vz { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #f3f1ee; max-width: 560px; margin: 0 auto; }
+  .vz button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  .vz-cab { display: flex; align-items: center; gap: 10px; background: linear-gradient(160deg, var(--marino), var(--marino-2)); color: #fff; padding: 8px 12px; }
+  .vz-cab > button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 12px; min-height: 44px; min-width: 44px; }
+  .vz-cab .vz-punto { flex: 1; min-width: 0; text-align: left; padding: 4px 12px; font-size: .9rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vz-punto small { display: block; font-size: .7rem; font-weight: 500; color: #c9cbd6; }
+  .vz-hora { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ambar-claro); }
+  .vz-aviso { background: #fef3c7; color: #78350f; font-size: .8rem; font-weight: 600; padding: 7px 14px; border: 0; width: 100%; text-align: left; }
+  .vz-lista { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+  .vz-r { display: grid; grid-template-columns: 1fr 44px 58px 70px; gap: 6px; align-items: center; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--borde); background: #fff; text-align: right; font-size: .95rem; font-variant-numeric: tabular-nums; color: var(--texto); }
+  .vz-r > :first-child { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+  .vz-r > :last-child { font-weight: 800; }
+  .vz-r.enc { position: sticky; top: 0; background: #faf8f5; font-size: .7rem; color: var(--texto-2); padding: 7px 14px; cursor: default; }
+  .vz-r.nueva { background: #fffbeb; }
+  .vz-vacia { padding: 26px 24px; text-align: center; color: var(--texto-2); line-height: 1.5; }
+  .vz-r.viva { background: #fffbeb; color: #78350f; }
+  .vz-escucha b { color: var(--rojo) !important; font-size: 1.3rem !important; }
+  .vz-vacia b { display: block; color: var(--texto); font-size: 1.02rem; margin-bottom: 6px; }
+  .vz-total { display: flex; justify-content: space-between; align-items: center; background: var(--marino); color: #fff; padding: 8px 16px; }
+  .vz-total span { font-size: .85rem; color: #c9cbd6; } .vz-total b { font-size: 1.9rem; color: var(--ambar-claro); font-variant-numeric: tabular-nums; }
+  .vz-oido { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 16px; font-size: .92rem; background: #fff; border-bottom: 1px solid var(--borde); }
+  .vz-oido span { flex: 1; min-width: 0; max-height: 40px; overflow: hidden; } .vz-oido span.num { font-size: 1.4rem; font-weight: 800; }
+  .vz-oido button { border: 0; background: none; color: var(--marino); font-weight: 700; min-width: 44px; min-height: 44px; padding: 0 10px; }
+  .vz-tec { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(44px, 7dvh); gap: 6px; padding: 8px 10px 0; }
+  .vz-tec button { border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: 1.3rem; font-weight: 700; color: var(--texto); }
+  .vz-tec button:active { background: #fde9c4; }
+  .vz-tec .op { background: #e9e6e1; font-size: 1.1rem; } .vz-tec .mas { grid-row: span 3; background: var(--marino); color: #fff; font-size: .85rem; line-height: 1.5; }
+  .vz-pie { display: grid; grid-template-columns: 1fr 84px 1fr; gap: 10px; align-items: center; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+  .vz-pie button { min-height: 54px; border-radius: 14px; border: 1px solid var(--borde); background: #fff; font-weight: 700; font-size: .92rem; color: var(--texto); }
+  .vz-pie .grabar { background: var(--verde); border-color: var(--verde); color: #fff; } .vz-pie button:disabled { opacity: .45; }
+  .vz-pie .voz { width: 76px; height: 76px; justify-self: center; border-radius: 50%; border: 0; background: var(--brasa); color: #fff; font-size: 1.8rem; box-shadow: 0 6px 16px rgba(217,119,6,.35); }
+  .vz-pie .voz.oye { background: var(--rojo); font-size: 1rem; animation: vzoye 1.1s ease-in-out infinite; } @keyframes vzoye { 50% { box-shadow: 0 0 0 12px rgba(185,28,28,.18); } }
+  .vz-fondo { position: absolute; inset: 0; background: rgba(10,14,39,.5); display: flex; align-items: flex-end; z-index: 2; }
+  .vz-hoja { background: #fff; width: 100%; max-height: 88%; overflow: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .vz-hoja h3 { font-size: 1.12rem; margin-bottom: 4px; } .vz-hoja p { color: var(--texto-2); font-size: .88rem; margin-bottom: 12px; }
+  .vz-op { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: .97rem; font-weight: 600; color: var(--texto); text-align: left; }
+  .vz-op[aria-pressed="true"] { border-color: var(--marino); background: var(--marino); color: #fff; }
+  .vz-op.rojo { color: var(--rojo); border-color: #fca5a5; justify-content: center; } .vz-op.fuerte { background: var(--verde); border-color: var(--verde); color: #fff; justify-content: center; } .vz-op.centro { justify-content: center; } .vz-op:disabled { opacity: .45; }
+  .vz-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .vz-tres .vz-op { justify-content: center; padding: 10px 4px; font-size: .88rem; }
+  .vz-cant { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 8px 0 16px; } .vz-cant b { font-size: 2rem; min-width: 60px; text-align: center; } .vz-cant button { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--borde); background: #f7f5f2; font-size: 1.6rem; font-weight: 700; color: var(--texto); }
+  .vz-hoja input { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 13px 14px; font: 600 1.05rem 'Inter', sans-serif; margin-bottom: 10px; }
+  .vz-nota { position: absolute; left: 12px; right: 12px; bottom: 108px; background: #1f2433; color: #fff; border-radius: 12px; padding: 6px 8px 6px 14px; min-height: 48px; display: flex; align-items: center; gap: 10px; font-size: .9rem; z-index: 3; } .vz-nota span { flex: 1; } .vz-nota button { border: 0; background: none; color: var(--ambar-claro); font-weight: 800; min-height: 44px; padding: 0 10px; }
+  .vz-nota.arriba { bottom: auto; top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .vz-pie .voz.oye { animation: none; } }
+</style>
+<script id="vz-texto">
+  // Entiende lo que dicta el vendedor (27/12/2026). Sin pantalla ni red: lo prueba pruebas/central_venta_voz.test.js.
+  window.VentaTexto = (function () {
+    'use strict';
+    const NUM = { un: 1, uno: 1, una: 1, otro: 1, otra: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+      veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100 };
+    // cómo se escribe distinto lo mismo: lo que cambia el reconocedor de voz, nombres cortados en el catálogo y otros nombres del mismo pan
+    const IGUAL = [[/\bcon chas?\b/g, 'concha'], [/\b[vb]olo ?[vb]an(es)?\b/g, 'volovan'], [/\byo yos?\b/g, 'yoyo'], [/\bchili ?dogs?\b/g, 'chilidog'], [/\b(cup ?cakes?|kekitos?)\b/g, 'quequito'], [/\b(biscuits?|bisqu?ets?|bizquets?)\b/g, 'bisquet'],
+      [/\b(croissants?|cruasan(es)?)\b/g, 'cuerno'], [/\b(cochinitos?|puerquitos?|marranos?)\b/g, 'marranito'], [/\bmini cuern(o|ito)s?\b/g, 'minicuernito'], [/\bpanquecitos?\b/g, 'panque'], [/\bnutela\b/g, 'nutella'], [/\bchispitas?\b/g, 'chispa'],
+      [/\b(choco|chocolat|chocolates)\b/g, 'chocolate'], [/\bmantequi\b/g, 'mantequilla'], [/\benterera\b/g, 'entera'], [/\bsanta claro\b/g, 'santa clara'], [/\bmedia docena\b/g, '6'], [/\b(una )?docena y media\b/g, '18'], [/\b(un )?litro y medio\b/g, '1.5 l'], [/\bpar(es)? de\b/g, 'par']];
+    const NADA = new Set('de del la las el los lo con c y a mas tambien por favor porfavor me da das dame deme quiero quisiera van va ser seria serian son es para llevar eh este esta ese pan panes otros otras pz pza pzas pieza piezas ml l litro litros kg kilo kilos ahi luego entonces cliente pago paga por cantidad'.split(' '));
+    const OPCIONAL = new Set(['rellen', 'glasead', 'normal', 'variedad']);
+    const UNIDAD = /^(pz|pzas?|piezas?|ml|l|litros?)$/, BEBIDA = /^(coca|cola|sprite|fresca|fanta|leche|agua)$/;
+
+    const limpio = t => { let s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)[.](\d)/g, '$1·$2').replace(/[,;.]/g, ' , ').replace(/·/g, '.').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+      IGUAL.forEach(x => { s = s.replace(x[0], x[1]); }); return s.trim(); };
+    const raiz = w => { if (/\d/.test(w)) return w; let r = w; if (/[aeiou]ces$/.test(r)) r = r.slice(0, -3) + 'z'; else if (r.length > 4 && /[lrnd]es$/.test(r)) r = r.slice(0, -2); else if (r.length > 3 && /s$/.test(r)) r = r.slice(0, -1);
+      return r.length >= 5 && /[ao]$/.test(r) ? r.slice(0, -1) : r; };
+    const suena = w => w.replace(/ch/g, '#').replace(/h/g, '').replace(/qu/g, 'k').replace(/ll/g, 'y').replace(/v/g, 'b').replace(/c(?=[ei])/g, 's').replace(/c/g, 'k').replace(/[zx]/g, 's');
+    /** Las palabras que importan de un nombre o de lo dictado. Los números sólo cuentan en las bolsas (de 4) y en 1.5 litros. */
+    const palabras = l => { const bolsa = l.some(w => /^bolsas?$/.test(w)); return l.filter(w => w !== ',' && !NADA.has(w) && (!/^\d/.test(w) || bolsa || w.includes('.'))).map(raiz); };
+    const clave = t => palabras(limpio(t).split(' ')).join(' ');
+
+    function distancia(a, b) { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const f = [i]; for (let j = 1; j <= b.length; j++) f[j] = Math.min(p[j] + 1, f[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = f; } return p[b.length]; }
+    function parecido(a, b) {
+      if (a === b) return 1;
+      if (/\d/.test(a + b)) return 0;
+      const x = suena(a), y = suena(b), m = Math.min(a.length, b.length);
+      if (x === y) return 0.97;
+      if (m < 5) return 0;
+      if (a.startsWith(b) || b.startsWith(a)) return 0.9;
+      const d = distancia(x, y);
+      return d <= 1 ? 0.85 : d <= 2 && m >= 8 ? 0.8 : 0;
+    }
+    /** catálogo: [[código, nombre, precio]] → lo que se compara */
+    const preparar = lista => lista.map(p => ({ cod: String(p[0]), nombre: String(p[1]).trim(), precio: Number(p[2]), w: palabras(limpio(p[1]).split(' ')) })).filter(p => p.precio > 0 && p.w.length);
+
+    /** Un pan a partir de sus palabras: { cod } si no hay duda, o { opciones, conocida } para preguntar. conocida: sí existe, pero hay varios. */
+    function buscar(q, cat, alias) {
+      if (!q.length) return { opciones: [], conocida: false };
+      const a = (alias || {})[q.join(' ')];
+      if (a && cat.some(p => p.cod === a)) return { cod: a, alias: q.join(' ') };
+      const r = cat.map(p => { const libres = p.w.slice(); let m = 0, n = 0;
+        q.forEach(w => { let k = -1, v = 0; libres.forEach((x, i) => { const s = parecido(w, x); if (s > v) { v = s; k = i; } }); if (k >= 0) { m += v; n++; libres.splice(k, 1); } });
+        return { p, m, n, faltan: libres.length, nivel: !libres.length ? 2 : libres.every(x => OPCIONAL.has(x)) ? 1 : 0 }; }).filter(x => x.n);
+      const todas = r.filter(x => x.n === q.length);
+      if (todas.length) {
+        const mejor = Math.max(...todas.map(x => x.m)), top = todas.filter(x => x.m > mejor - 0.001);
+        for (const nivel of [2, 1]) { const l = top.filter(x => x.nivel === nivel); if (l.length === 1) return { cod: l[0].p.cod }; if (l.length) break; }
+        if (todas.length === 1) return { cod: todas[0].p.cod };
+        return { opciones: todas.sort((x, y) => y.m - x.m || x.faltan - y.faltan || x.p.nombre.localeCompare(y.p.nombre, 'es')).map(x => x.p.cod), conocida: true };
+      }
+      return { opciones: r.sort((x, y) => y.m - x.m || x.faltan - y.faltan).slice(0, 6).map(x => x.p.cod), conocida: false };
+    }
+
+    function numeroEn(t, i) {
+      let n = /^\d+$/.test(t[i]) ? Number(t[i]) : NUM[t[i]], k = 1;
+      if (t[i] === 'docena') return { n: 12, k: 1 };
+      if (t[i] === 'par') return { n: 2, k: 1 };
+      if (!n) return null;
+      if (n >= 30 && n < 100 && n % 10 === 0 && !/\d/.test(t[i]) && t[i + 1] === 'y' && NUM[t[i + 2]] < 10) { n += NUM[t[i + 2]]; k = 3; }
+      if (/^docenas?$/.test(t[i + k])) return { n: n * 12, k: k + 1 };
+      if (t[i + k] === 'par') return { n: n * 2, k: k + 1 };
+      return { n, k };
+    }
+
+    /**
+     * texto → acciones en orden: {t:'agregar'|'quitar', cod, n, alias} · {t:'duda', modo, frase, clave, n, opciones, conocida} · {t:'noesta', frase} · {t:'ultimo'} · {t:'limpiar'} · {t:'grabar', metodo}
+     * o: { cat: preparar(...), alias: {clave: código}, carrito: [códigos], pendiente: cantidad tecleada antes de hablar }
+     */
+    function interpretar(texto, o) {
+      let s = ' ' + limpio(texto) + ' '; const out = [];
+      const corte = /\b(?:cancelar?|limpiar?|borrar?|eliminar?|quitar?)(?: (?:la|toda|toda la|esta))? (?:venta|cuenta|todo)\b|\bnueva venta\b|^ (?:cancelar?|limpiar?) $/g;
+      if (corte.test(s)) { corte.lastIndex = 0; let fin = 0, m; while ((m = corte.exec(s))) fin = m.index + m[0].length; out.push({ t: 'limpiar' }); s = ' ' + s.slice(fin) + ' '; }
+      const metodo = (s.match(/\b(efectivo|transferencia|tarjeta)\b/) || [])[1];
+      const cobro = /\b(?:grabar?|guardar?|cobrar?|cierra|cerrar|terminar?)(?: (?:la|esta))?(?: (?:venta|cuenta))?\b/g, cobra = !!metodo || cobro.test(s);
+      cobro.lastIndex = 0;
+      s = s.replace(cobro, ' , ').replace(/(?:\b(?:en|con|por|de) )?\b(?:efectivo|transferencia|tarjeta)\b/g, ' , ');
+      const t = s.trim().split(/\s+/).filter(Boolean), segs = [], tramos = []; let modo = 'agregar', g = null;
+      const abre = () => { g = []; tramos.push({ modo, el: g }); }, ult = () => g[g.length - 1];   // el: { n } o { w: [palabras] }, en el orden en que se dijeron
+      abre();
+      for (let i = 0; i < t.length; i++) {
+        const w = t[i];
+        if (/^(quita|quitar|quitale|borra|borrar|borrale|elimina|eliminar|cancela|cancelar)$/.test(w)) { modo = 'quitar'; abre(); g.nuevo = true; continue; }
+        if (/^(agrega|agregar|agregale|anade|ponle|pon|sumale|suma)$/.test(w)) { modo = 'agregar'; abre(); g.nuevo = true; continue; }
+        if (w === ',') { abre(); continue; }
+        const x = numeroEn(t, i), u = ult(), dichas = u && u.w || [];
+        if (x) {
+          const antes = dichas[dichas.length - 1], sig = t[i + x.k] || '';
+          if ((dichas.some(y => /^bolsas?$/.test(y)) && (antes === 'de' || UNIDAD.test(sig))) || (dichas.some(y => BEBIDA.test(raiz(y)) || BEBIDA.test(y)) && (antes === 'de' || x.n >= 100 || /^(ml|l|litros?)$/.test(sig)))) dichas.push(String(x.n));
+          else g.push({ n: x.n });
+          i += x.k - 1; continue;
+        }
+        if (u && u.w) u.w.push(w); else g.push({ w: [w] });
+      }
+      let cabeza = '', pend = o.pendiente || null;
+      const enCarrito = o.cat.filter(p => (o.carrito || []).includes(p.cod));
+      const resolver = (w, mod) => {
+        const cat = mod === 'quitar' ? enCarrito : o.cat, q = palabras(w);
+        if (w[0] === 'de' && cabeza && q.length) { const r = buscar([cabeza].concat(q), cat, o.alias); if (r.cod || r.conocida) return { r, q: [cabeza].concat(q) }; }
+        const r = buscar(q, cat, o.alias);
+        if (r.cod || !cabeza || !q.length) return { r, q };
+        // el celular se comió el pan ("conchas de vainilla 4 chocolate 3") o lo oyó mal: vale el que se venía diciendo
+        const esPan = x => o.cat.some(p => parecido(x, p.w[0]) >= 0.85);
+        if (!esPan(q[0])) {
+          const c = buscar([cabeza].concat(q), cat, o.alias); if (c.cod || c.conocida) return { r: c, q: [cabeza].concat(q) };
+          const d = q.length > 1 && !o.cat.some(p => p.w.some(y => parecido(q[0], y))) ? buscar([cabeza].concat(q.slice(1)), cat, o.alias) : null;
+          if (d && d.cod) return { r: { opciones: [d.cod].concat(r.opciones.filter(x => x !== d.cod)).slice(0, 6), conocida: false }, q };   // sólo lo propone primero
+        }
+        return { r, q };
+      };
+      // ---- la cantidad puede ir antes ("5 conchas") o después ("conchas 5"), y se pueden mezclar ----
+      const LIGA = /^(y|mas|tambien)$/, plural = w => { const x = w.find(y => !NADA.has(y)); return !!x && /s$/.test(x); };
+      /** "bigotes cortadillo con roseton" son dos panes: { a, b } o null. Sólo se busca cuando sobra un número, para no inventar panes. */
+      const partir = (w, mod) => {
+        if (resolver(w, mod).r.cod) return null;
+        let mejorCorte = null;
+        for (let k = 1; k < w.length; k++) {
+          const a = w.slice(0, k), b = w.slice(k); while (b.length && LIGA.test(b[0])) b.shift();
+          const cb = palabras(b)[0]; if (!cb || b[0] === 'de' || !palabras(a).length || !o.cat.some(p => parecido(cb, p.w[0]) >= 0.85)) continue;
+          const ra = resolver(a, mod).r, rb = resolver(b, mod).r, v = (ra.cod ? 2 : ra.conocida ? 1 : -9) + (rb.cod ? 2 : rb.conocida ? 1 : -9);
+          if (v > 1 && (!mejorCorte || v > mejorCorte.v)) mejorCorte = { a, b, v };
+        }
+        return mejorCorte;
+      };
+      const repartir = (l, mod) => {   // l alterna números y panes
+        const pon = (n, w, alFinal) => segs.push({ modo: mod, n, w, alFinal }), panes = l.filter(x => x.w), nums = l.filter(x => !x.w).map(x => x.n);
+        if (!panes.length) { const p = segs[segs.length - 1]; if (nums.length && p && p.modo === mod && p.n === null && !l.nuevo) { p.n = nums[0]; p.alFinal = true; } return; }
+        if (!nums.length) return pon(null, panes[0].w);
+        const antes = !l[0].w, despues = !l[l.length - 1].w, conAntes = () => panes.forEach((p, k) => pon(antes ? nums[k] : k ? nums[k - 1] : null, p.w)), conDespues = () => panes.forEach((p, k) => pon(k < nums.length ? nums[k] : null, p.w, true));
+        if (antes && !despues) return conAntes();
+        if (!antes && despues) return conDespues();
+        if (!antes) {   // empieza y termina en pan: decide el singular y el plural; si no ayudan, la cantidad va después
+          const va = (p, n) => (plural(p.w) === n > 1 ? 1 : 0), a = panes.reduce((x, p, k) => x + va(p, k ? nums[k - 1] : 1), 0), d = panes.reduce((x, p, k) => x + va(p, k < nums.length ? nums[k] : 1), 0);
+          return a > d ? conAntes() : conDespues();
+        }
+        for (let k = panes.length - 1; k >= 0; k--) {   // empieza y termina en número: en medio cambió de orden
+          const dos = partir(panes[k].w, mod); if (!dos) continue;
+          panes.forEach((p, m) => { if (m === k) { pon(nums[m], dos.a); pon(nums[m + 1], dos.b, true); } else pon(nums[m < k ? m : m + 1], p.w, m > k); });
+          return;
+        }
+        conAntes();
+      };
+      tramos.forEach(tr => {
+        let l = []; l.nuevo = tr.el.nuevo; const cierra = () => { if (l.length) repartir(l, tr.modo); l = []; }, conPan = () => l.some(x => x.w), enNum = () => l.length && !l[l.length - 1].w;
+        tr.el.forEach(x => {
+          if (!x.w) { if (enNum()) { if (conPan()) cierra(); else l = []; } l.push(x); return; }
+          const liga = LIGA.test(x.w[0]);
+          if (enNum() && conPan() && liga) cierra();            // "conchas 5 y …": el 5 ya es de las conchas
+          if (!palabras(x.w).length) return;
+          l.push(x); if (LIGA.test(x.w[x.w.length - 1])) cierra();   // "… y 3 bigotes": el 3 es de los bigotes
+        });
+        cierra();
+      });
+      segs.forEach(sg => {
+        while (sg.w.length && /^(y|mas|tambien)$/.test(sg.w[0])) sg.w.shift();
+        while (sg.w.length && /^(y|mas|tambien)$/.test(sg.w[sg.w.length - 1])) sg.w.pop();
+        if (sg.modo === 'quitar' && /\bultim[oa]\b/.test(sg.w.join(' '))) { out.push({ t: 'ultimo' }); return; }
+        if (!palabras(sg.w).length) return;
+        let partes = [sg.w];
+        const entero = resolver(sg.w, sg.modo);
+        if (!entero.r.cod && /\by\b|\bmas\b/.test(sg.w.join(' '))) {   // "concha de vainilla y bigote", sin decir cantidades
+          const p = sg.w.join(' ').split(/ (?:y|mas) /).map(x => x.split(' '));
+          if (p.length > 1 && p.every(x => { const r = resolver(x, sg.modo).r; return r.cod || r.conocida; })) partes = p;
+        }
+        partes.forEach((w, i) => {
+          const x = resolver(w, sg.modo), frase = w.filter(y => !NADA.has(y) || y === 'de').join(' ').replace(/^de /, ''), dicha = i === (sg.alFinal ? partes.length - 1 : 0) ? sg.n : null;
+          let n = dicha;
+          if (n === null && sg.modo === 'agregar') { n = pend || 1; pend = null; }
+          const pr = x.r.cod && o.cat.find(p => p.cod === x.r.cod);
+          cabeza = pr ? pr.w[0] : x.q[0] || cabeza;
+          if (x.r.cod) out.push({ t: sg.modo, cod: x.r.cod, n, alias: x.r.alias });
+          else if (sg.modo === 'quitar' && !x.r.conocida) out.push({ t: 'noesta', frase });
+          else out.push({ t: 'duda', modo: sg.modo, frase, clave: x.q.join(' '), n, opciones: x.r.opciones, conocida: x.r.conocida });
+        });
+      });
+      if (cobra) out.push({ t: 'grabar', metodo: metodo ? metodo.toUpperCase() : '' });
+      return out;
+    }
+    /** De varias versiones de lo que oyó el celular, la que deja menos dudas. */
+    function mejor(textos, o) {
+      let r = null;
+      textos.filter(Boolean).forEach(x => { const a = interpretar(x, o), malas = a.length ? a.filter(y => y.t === 'noesta' || (y.t === 'duda' && !y.conocida)).length + a.filter(y => y.t === 'duda' && y.conocida).length * 0.3 : 9; if (!r || malas < r.malas) r = { texto: x, acciones: a, malas }; });
+      return r || { texto: '', acciones: [] };
+    }
+    return { preparar, interpretar, mejor, clave, buscar: (t, cat) => { const q = palabras(limpio(t).split(' ')); if (!q.length) return cat.map(p => p.cod); const r = buscar(q, cat); return r.cod ? [r.cod].concat(cat.filter(p => p.cod !== r.cod && q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod)) : cat.filter(p => q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod); } };
+  })();
+</script>
+<script>
+  // Calculadora de venta por voz (27/12/2026). Servidor: venta_voz_datos.js. La venta se guarda primero en el celular y se manda sola: sin señal no se pierde.
+  // Es un registro aparte: no mueve stock, corte ni caja.
+  window.VentaVoz = (function () {
+    'use strict';
+    const VT = window.VentaTexto, api = window.MA_API;
+    if (!api) return null;
+    const $ = id => document.getElementById(id), esc = api.esc, METODOS = { EFECTIVO: 'Efectivo', TRANSFERENCIA: 'Transferencia', TARJETA: 'Tarjeta' };
+    const pesos = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
+    const llave = k => 'ma_venta_' + k + '_' + encodeURIComponent(api.usuario.nombre) + '_' + api.ambiente, mem = {};
+    const lee = (k, def) => { try { const x = localStorage.getItem(llave(k)); return x ? JSON.parse(x) : k in mem ? mem[k] : def; } catch (e) { return k in mem ? mem[k] : def; } };
+    const pon = (k, v) => { mem[k] = v; try { localStorage.setItem(llave(k), JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const dia = () => { const d = new Date(Date.now() - 3 * 3600000), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+    let base = null, cat = [], v = { lineas: [] }, teclas = '', oido = '', oyendo = null, dudas = [], hoja = null, cobro = null, previo = null, notaT = 0, enviando = false, reloj = 0, nueva = '';
+
+    const prod = c => cat.find(p => p.cod === c);
+    const total = () => v.lineas.reduce((s, l) => s + l.n * prod(l.cod).precio, 0), piezas = () => v.lineas.reduce((s, l) => s + l.n, 0);
+    const alias = () => (base && base.alias) || {};
+    const guardaV = () => pon('carrito', { lineas: v.lineas, t: Date.now() });
+    const foto = () => { previo = JSON.stringify(v.lineas); };
+
+    function usar(b) {
+      base = b; cat = VT.preparar(b.productos);
+      const elegido = lee('punto', null); v.punto = elegido && elegido.dia === dia() ? elegido.punto : b.punto || '';
+      v.lineas = v.lineas.filter(l => prod(l.cod));
+    }
+    async function abrir() {
+      const c = lee('carrito', null); v = { lineas: c && Date.now() - c.t < 6 * 3600000 ? c.lineas : [], punto: '' };
+      teclas = ''; oido = ''; hoja = null; dudas = [];
+      const guardada = lee('base', null);
+      if (guardada) { usar(guardada); marco(); } else api.vista('Calculadora de venta', '<div class="cargando" id="vz_carga"><div class="giro"></div>Abriendo…</div>');
+      try {
+        const r = await api.llamar('maVentaInicio', api.token());
+        if (!r || !r.success) throw new Error(r && r.error || 'No se pudo abrir.');
+        pon('base', { productos: r.productos, alias: r.alias, puntos: r.puntos, punto: r.punto });
+        if (!$('vz') && !$('vz_carga')) return;
+        usar(r); if ($('vz')) pintar(); else marco();
+      } catch (e) {
+        if ($('vz_carga')) $('vz_carga').outerHTML = '<div class="error">' + esc(e.message || e) + '</div>';
+        else if ($('vz')) nota('Sin conexión: puedes seguir vendiendo, se manda después.');
+      }
+      enviar();
+    }
+    const tecla = (k, t, c) => '<button data-a="tecla" data-v="' + k + '"' + (c ? ' class="' + c + '"' : '') + '>' + t + '</button>';
+    function marco() {
+      api.pantalla('<div class="vz" id="vz"><div class="vz-cab"><button data-a="atras" aria-label="Regresar"><i class="fa-solid fa-arrow-left"></i></button><button class="vz-punto" data-a="puntos" id="vz_punto"></button><span class="vz-hora" id="vz_hora"></span><button data-a="ventas" aria-label="Mis ventas de hoy"><i class="fa-solid fa-receipt"></i></button></div>' +
+        '<div id="vz_aviso"></div><div class="vz-lista" id="vz_lista"></div><div class="vz-total"><span id="vz_piezas"></span><b id="vz_total" aria-live="polite"></b></div>' +
+        '<div class="vz-oido"><span id="vz_oido"></span><button data-a="escribir" aria-label="Escribir la venta"><i class="fa-solid fa-keyboard"></i></button></div>' +
+        '<div class="vz-tec">' + tecla(7, 7) + tecla(8, 8) + tecla(9, 9) + tecla('b', '<i class="fa-solid fa-delete-left"></i>', 'op" aria-label="Borrar número') + tecla(4, 4) + tecla(5, 5) + tecla(6, 6) + '<button class="mas" data-a="mas"><i class="fa-solid fa-plus"></i><br>Agregar<br>producto</button>' +
+        tecla(1, 1) + tecla(2, 2) + tecla(3, 3) + tecla('c', 'C', 'op') + tecla(0, 0) + tecla('x', '×', 'op') + '</div>' +
+        '<div class="vz-pie"><button data-a="limpiar" id="vz_limpiar">Limpiar venta</button><button class="voz" data-a="voz" id="vz_voz" aria-label="Dictar la venta"><i class="fa-solid fa-microphone"></i></button><button class="grabar" data-a="cobrar" id="vz_grabar">Grabar venta</button></div><div id="vz_hoja"></div><div id="vz_nota"></div></div>', regresar);
+      $('vz').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) hacer(b.dataset.a, b.dataset.v); else if (e.target.classList.contains('vz-fondo')) cerrarHoja(); });
+      clearInterval(reloj); reloj = setInterval(hora, 5000); pintar();
+    }
+    function regresar() { if (hoja) return cerrarHoja(); if (oyendo) oyendo.abort(); clearInterval(reloj); api.inicio(); }
+    function hora() { if ($('vz_hora')) $('vz_hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); else clearInterval(reloj); }
+    /** Lo que va entendiendo mientras se dicta: se ve en la lista, pero entra a la venta hasta que se cierra el micrófono. */
+    function enVivo() {
+      const x = { html: '', n: 0, t: 0 }; if (!oyendo || !oido) return x;
+      VT.interpretar(oido, opciones()).forEach(a => {
+        if (a.t === 'agregar') { const p = prod(a.cod), k = a.n || 1; x.n += k; x.t += k * p.precio; x.html += '<div class="vz-r viva"><span>' + esc(p.nombre) + '</span><span>' + k + '</span><span>' + pesos(p.precio) + '</span><span>' + pesos(k * p.precio) + '</span></div>'; }
+        else if (a.t === 'duda' && a.frase && a.modo !== 'quitar') x.html += '<div class="vz-r viva"><span>¿' + esc(a.frase) + '?</span><span>' + (a.n || 1) + '</span><span></span><span></span></div>';
+      });
+      return x;
+    }
+    function pintar() {
+      if (!$('vz')) return;
+      hora();
+      $('vz_punto').innerHTML = '<small>' + esc(api.usuario.nombre) + '</small>' + (v.punto ? esc(v.punto) : 'Elige tu punto');
+      const cola = lee('cola', []), malas = cola.filter(x => x.e).length;
+      $('vz_aviso').innerHTML = cola.length ? '<button class="vz-aviso" data-a="enviar">' + (malas ? malas + (malas === 1 ? ' venta no se pudo' : ' ventas no se pudieron') + ' mandar: ' + esc(cola.find(x => x.e).e) : cola.length + (cola.length === 1 ? ' venta guardada' : ' ventas guardadas') + ' en este celular, por mandar') + '</button>' : '';
+      const vivo = enVivo();
+      $('vz_lista').innerHTML = v.lineas.length || vivo.html ? '<div class="vz-r enc"><span>Descripción</span><span>Cant.</span><span>Precio U.</span><span>Total</span></div>' + v.lineas.map(l => { const p = prod(l.cod);
+        return '<button class="vz-r' + (l.cod === nueva ? ' nueva' : '') + '" data-a="linea" data-v="' + esc(l.cod) + '"><span>' + esc(p.nombre) + '</span><span>' + l.n + '</span><span>' + pesos(p.precio) + '</span><span>' + pesos(l.n * p.precio) + '</span></button>'; }).join('') + vivo.html
+        : oyendo ? '<div class="vz-vacia vz-escucha"><b>' + (oyendo.mudo ? 'Todavía no te oigo' : 'Te escucho…') + '</b>' + (oyendo.mudo ? 'Habla más cerca del celular. Si sigue igual, revisa que el micrófono no esté apagado.' : 'Di la venta completa. Al terminar toca «Listo».') + '</div>'
+        : '<div class="vz-vacia"><b>Toca el micrófono y dicta la venta</b>«2 conchas de vainilla y 3 conos rellenos»<br>o «conchas de vainilla 2, conos rellenos 3»</div>';
+      const n = piezas() + vivo.n; $('vz_piezas').textContent = n + (n === 1 ? ' pieza' : ' piezas'); $('vz_total').textContent = pesos(total() + vivo.t);
+      if (vivo.html) $('vz_lista').scrollTop = 1e6;
+      const m = teclas.split('x'), o = $('vz_oido'); o.className = teclas ? 'num' : '';
+      o.textContent = teclas ? m[0] + (m.length > 1 ? ' × clave ' + m[1] : '') : oyendo ? oido || 'Te escucho… al terminar toca «Listo»' : oido;
+      if ($('vz_voz').classList.toggle('oye', !!oyendo) !== !!$('vz_voz').querySelector('b')) $('vz_voz').innerHTML = oyendo ? '<b>Listo</b>' : '<i class="fa-solid fa-microphone"></i>'; $('vz_limpiar').disabled = $('vz_grabar').disabled = !v.lineas.length && !oyendo;
+    }
+    function nota(t, deshacer) {
+      if (!$('vz_nota')) return;
+      $('vz_nota').innerHTML = '<div class="vz-nota' + (hoja ? ' arriba' : '') + '" role="status"><span>' + esc(t) + '</span>' + (deshacer ? '<button data-a="deshacer">Deshacer</button>' : '') + '</div>';
+      clearTimeout(notaT); notaT = setTimeout(() => { if ($('vz_nota')) $('vz_nota').innerHTML = ''; }, deshacer ? 7000 : 4000);
+    }
+    function mostrarHoja(html, alCerrar) { hoja = { alCerrar }; $('vz_nota').innerHTML = ''; $('vz_hoja').innerHTML = '<div class="vz-fondo"><div class="vz-hoja" role="dialog" aria-modal="true">' + html + '</div></div>'; }
+    function cerrarHoja(sinAviso) { const h = hoja; hoja = null; if ($('vz_hoja')) $('vz_hoja').innerHTML = ''; if (h && h.alCerrar && !sinAviso) h.alCerrar(); }
+
+    // ---------- lo que se dicta ----------
+    function agregar(cod, n, al) {
+      const l = v.lineas.find(x => x.cod === cod);
+      n = Math.min(999, Math.max(1, n || 1));
+      if (l) l.n = Math.min(999, l.n + n); else v.lineas.push({ cod, n, alias: al });
+      nueva = cod;
+    }
+    function quitar(cod, n) { const l = v.lineas.find(x => x.cod === cod); if (!l) return; if (n && n < l.n) l.n -= n; else v.lineas = v.lineas.filter(x => x !== l); }
+    const opciones = () => ({ cat, alias: alias(), carrito: v.lineas.map(l => l.cod), pendiente: Number(teclas.split('x')[0]) || null });
+    function aplicar(r) {
+      foto(); oido = r.texto; v.dictado = ((v.dictado ? v.dictado + ' | ' : '') + r.texto).slice(0, 500);
+      let quito = false, cobra = null; const noEsta = [];
+      r.acciones.forEach(a => {
+        if (a.t === 'agregar') agregar(a.cod, a.n, a.alias);
+        else if (a.t === 'quitar') { quitar(a.cod, a.n); quito = true; }
+        else if (a.t === 'ultimo') { v.lineas = nueva && v.lineas.some(l => l.cod === nueva) ? v.lineas.filter(l => l.cod !== nueva) : v.lineas.slice(0, -1); quito = true; }
+        else if (a.t === 'limpiar') { if (v.lineas.length) quito = true; v.lineas = []; }
+        else if (a.t === 'noesta') noEsta.push(a.frase);
+        else if (a.t === 'duda') dudas.push(a);
+        else if (a.t === 'grabar') cobra = a;
+      });
+      teclas = ''; guardaV(); pintar();
+      if ($('vz_lista')) $('vz_lista').scrollTop = 1e6;
+      if (!r.acciones.length) nota('No entendí ningún producto. Intenta otra vez.');
+      else if (noEsta.length) nota('No está en la venta: ' + noEsta.join(', '));
+      else if (quito) nota('Listo, se quitó.', true);
+      if (cobra) v.cobrar = cobra.metodo || true;
+      siguienteDuda();
+    }
+    function siguienteDuda() {
+      const d = dudas[0];
+      if (!d) { if (v.cobrar && v.lineas.length) cobrar(v.cobrar === true ? '' : v.cobrar); v.cobrar = null; return; }
+      mostrarHoja('<h3>' + (d.conocida ? '¿Cuál «' + esc(d.frase) + '»?' : 'No conozco «' + esc(d.frase) + '»') + '</h3><p>' + (d.modo === 'quitar' ? 'Elige cuál quitas.' : (d.n || 1) + (d.n > 1 ? ' piezas' : ' pieza') + (d.conocida ? '' : '. Elige qué pan es y lo recuerdo para la próxima.')) + '</p>' +
+        (oido ? '<p>Oí: «' + esc(oido) + '»</p>' : '') + d.opciones.map(c => '<button class="vz-op" data-a="duda" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') +
+        (d.modo === 'quitar' ? '' : '<button class="vz-op centro" data-a="dudaotro">Buscar otro producto</button>') + '<button class="vz-op rojo" data-a="omitir">No agregar</button>', () => { dudas.shift(); siguienteDuda(); });
+    }
+    function resolverDuda(c) {
+      const d = dudas.shift(); cerrarHoja(true);
+      if (d.modo === 'quitar') quitar(c, d.n);
+      else { agregar(c, d.n, d.conocida ? undefined : d.clave); if (!d.conocida) aprender(d.clave, c); }
+      guardaV(); pintar(); siguienteDuda();
+    }
+    function aprender(k, c) {
+      if (!k) return;
+      base.alias = Object.assign({}, base.alias); if (c) base.alias[k] = c; else delete base.alias[k];
+      pon('base', { productos: base.productos, alias: base.alias, puntos: base.puntos, punto: base.punto });
+      api.llamar('maVentaAprender', api.token(), { frase: k, codigo: c || '' }).catch(() => { /* queda en este celular */ });
+    }
+
+    // ---------- voz ----------
+    const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const ANDROID = /Android/.test(navigator.userAgent), PAUSA = 5000;   // cuánto silencio aguanta antes de cerrarse solo
+    // Se queda abierto entre producto y producto: si el navegador corta en una pausa, se vuelve a abrir y junta los pedazos.
+    // Se cierra al tocarlo, al decir "graba venta" o "cancela venta", o tras PAUSA de silencio.
+    function voz() {
+      if (oyendo) { oyendo.stop(); return; }
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!R) return escribir('Este navegador no escucha directamente.');
+      let r = null, vivo = false, cerrar = false, sordo = 0, abrio = false, fallas = 0, hecho = false, error = '', callado = 0, partes = [], tramo = [];
+      const mejor = l => (l.length > 1 ? VT.mejor(l, opciones()).texto : l[0] || '').trim(), texto = () => partes.concat(tramo.map(mejor)).filter(Boolean).join(' ');
+      const esperar = ms => { clearTimeout(callado); callado = setTimeout(() => yo.stop(), ms); };
+      const terminar = () => {
+        if (hecho) return;
+        hecho = true; clearTimeout(callado); clearTimeout(sordo); oyendo = null; if (!$('vz')) return;
+        const t = texto(); oido = ''; pintar();
+        if (t) return aplicar(VT.mejor([t], opciones()));
+        if (IPHONE && /not-allowed|audio-capture|language/.test(error)) escribir('Para dictar en iPhone abre la página en Safari, permite el micrófono y activa el Dictado en Ajustes → General → Teclado.');
+        else if (/not-allowed|audio-capture|language/.test(error)) escribir('El micrófono no está permitido en esta página.');
+        else if (error === 'atorado') escribir('El micrófono no respondió. Cierra el navegador por completo, vuelve a abrirlo e intenta otra vez.');
+        else if (error === 'network') escribir('La voz necesita internet.');
+        else if (v.cobrar) siguienteDuda();
+        else if (error !== 'aborted') nota('No te escuché. Toca el micrófono e intenta otra vez.');
+      };
+      const yo = {
+        stop: () => { cerrar = true; clearTimeout(callado); if (!vivo) return terminar(); setTimeout(terminar, 1500); try { r.stop(); } catch (e) { terminar(); } },
+        abort: () => { hecho = true; clearTimeout(callado); clearTimeout(sordo); oyendo = null; try { r.abort(); } catch (e) { /* ya terminó */ } }
+      };
+      const abrirlo = () => {
+        abrio = false; r = new R(); r.lang = 'es-MX'; r.interimResults = true; r.maxAlternatives = 4;
+        r.continuous = !ANDROID;   // en Android el modo continuo repite palabras: ahí se reabre en cada pausa
+        r.onresult = e => {
+          if (hecho) return;
+          clearTimeout(sordo); yo.mudo = false;
+          tramo = Array.from(e.results, x => Array.from(x, a => a.transcript)); oido = texto(); pintar(); esperar(PAUSA);
+          if (e.results[e.results.length - 1].isFinal && VT.interpretar(oido, opciones()).some(a => a.t === 'grabar' || a.t === 'limpiar')) yo.stop();
+        };
+        r.onstart = () => { abrio = true; fallas = 0; };
+        r.onerror = e => { error = e.error; };
+        r.onend = () => {
+          vivo = false; if (hecho) return;
+          if (!abrio && !tramo.length && !error && ++fallas > 1) error = 'atorado';   // el navegador lo cierra sin abrirlo: insistir no sirve
+          partes = partes.concat(tramo.map(mejor)); tramo = [];
+          if (cerrar || /not-allowed|audio-capture|language|network|aborted|atorado/.test(error)) return terminar();
+          error = ''; setTimeout(() => { if (!hecho && !cerrar) try { abrirlo(); } catch (e) { terminar(); } }, fallas ? 400 : 60);
+        };
+        r.start(); vivo = true;
+      };
+      oido = ''; oyendo = yo; esperar(12000); sordo = setTimeout(() => { yo.mudo = true; pintar(); }, 5000);
+      try { abrirlo(); pintar(); } catch (e) { yo.abort(); pintar(); escribir('No se pudo abrir el micrófono.'); }
+    }
+    function escribir(motivo) {
+      mostrarHoja('<h3>Escribe o dicta con el teclado</h3><p>' + esc(motivo ? motivo + ' ' : '') + 'También puedes tocar el micrófono del teclado de tu celular.</p><input id="vz_txt" autocomplete="off" enterkeyhint="done" placeholder="2 conchas de vainilla y un bigote" aria-label="Venta"><button class="vz-op fuerte" data-a="leer">Agregar a la venta</button>');
+      $('vz_txt').focus(); $('vz_txt').addEventListener('keydown', e => { if (e.key === 'Enter') hacer('leer'); });
+    }
+
+    // ---------- teclado y catálogo ----------
+    function teclear(k) {
+      if (k === 'c') teclas = ''; else if (k === 'b') teclas = teclas.slice(0, -1); else if (k === 'x') { if (teclas && !teclas.includes('x')) teclas += 'x'; }
+      else if (teclas.split('x').pop().length < (teclas.includes('x') ? 5 : 3) && !(k === '0' && !teclas)) teclas += k;
+      pintar();
+    }
+    function mas() {
+      const m = teclas.split('x');
+      if (m[1]) { const p = cat.find(x => Number(x.cod) === Number(m[1])); if (!p) return nota('No hay un producto con la clave ' + m[1] + '.'); foto(); agregar(p.cod, Number(m[0])); teclas = ''; guardaV(); return pintar(); }
+      buscador(Number(m[0]) || 1);
+    }
+    function buscador(n, deDuda) {
+      mostrarHoja('<h3>Agregar producto</h3><p>' + n + (n === 1 ? ' pieza' : ' piezas') + '</p><input id="vz_bus" autocomplete="off" placeholder="Buscar" aria-label="Buscar producto"><div id="vz_res"></div>', deDuda ? () => { dudas.shift(); siguienteDuda(); } : null);
+      const pinta = () => { $('vz_res').innerHTML = VT.buscar($('vz_bus').value, cat).map(c => '<button class="vz-op" data-a="' + (deDuda ? 'duda' : 'elegir') + '" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') || '<p>No hay productos con ese nombre.</p>'; };
+      $('vz_bus').addEventListener('input', pinta); pinta(); hoja.n = n;
+    }
+    function linea(cod) {
+      const l = v.lineas.find(x => x.cod === cod), p = prod(cod);
+      mostrarHoja('<h3>' + esc(p.nombre) + '</h3><p>' + pesos(p.precio) + ' cada uno</p><div class="vz-cant"><button data-a="menos" data-v="' + esc(cod) + '" aria-label="Una menos"' + (l.n < 2 ? ' disabled' : '') + '>−</button><b>' + l.n + '</b><button data-a="uno" data-v="' + esc(cod) + '" aria-label="Una más">+</button></div>' +
+        '<p style="text-align:center">¿Deseas borrar esta variedad?</p><button class="vz-op rojo" data-a="borrar" data-v="' + esc(cod) + '">Sí, borrar</button>' + (l.alias ? '<button class="vz-op centro" data-a="olvidar" data-v="' + esc(cod) + '">No era este pan: olvidar «' + esc(l.alias) + '»</button>' : '') + '<button class="vz-op centro" data-a="cerrar">Dejarla en la venta</button>');
+    }
+
+    // ---------- cobrar y grabar ----------
+    function cobrar(metodo) { if (!v.punto) { puntos(true); return; } cobro = { metodo: metodo || '', con: '' }; pintaCobro(); }
+    function pintaCobro() {
+      const t = total(), con = Number(cobro.con) || 0, billetes = [50, 100, 200, 500].filter(b => b >= t).slice(0, 3);
+      mostrarHoja('<h3>Cobrar ' + pesos(t) + '</h3><p>' + esc(v.punto) + '</p><div class="vz-tres">' + Object.keys(METODOS).map(m => '<button class="vz-op" data-a="metodo" data-v="' + m + '" aria-pressed="' + (cobro.metodo === m) + '">' + METODOS[m] + '</button>').join('') + '</div>' +
+        (cobro.metodo === 'EFECTIVO' ? '<p style="margin:8px 0 6px">¿Con cuánto paga? (opcional)</p>' + (billetes.length ? '<div class="vz-tres">' + billetes.map(b => '<button class="vz-op" data-a="billete" data-v="' + b + '" aria-pressed="' + (con === b) + '">$' + b + '</button>').join('') + '</div>' : '') +
+          '<input id="vz_con" type="number" inputmode="decimal" min="0" placeholder="Otra cantidad" aria-label="Con cuánto paga" value="' + esc(cobro.con) + '"><h3 id="vz_cambio" style="text-align:center;min-height:28px;margin-bottom:10px"></h3>' : '') +
+        '<button class="vz-op fuerte" data-a="grabar"' + (cobro.metodo ? '' : ' disabled') + '>Grabar venta</button><button class="vz-op centro" data-a="cerrar">Seguir agregando</button>');
+      if ($('vz_con')) { $('vz_con').addEventListener('input', e => { cobro.con = e.target.value; cambio(); }); cambio(); }
+    }
+    function cambio() { const c = Number(cobro.con) || 0, t = total(); $('vz_cambio').textContent = !c ? '' : c < t ? 'Faltan ' + pesos(t - c) : 'Cambio: ' + pesos(c - t); }
+    function grabar() {
+      if (!cobro || !cobro.metodo || !v.lineas.length) return;
+      const con = cobro.metodo === 'EFECTIVO' ? Number(cobro.con) || 0 : 0, t = total();
+      if (con && con < t) { nota('Falta dinero: paga con ' + pesos(con) + ' y son ' + pesos(t) + '.'); return; }
+      const d = { id: 'VTA-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12), momento: new Date().toISOString(), punto: v.punto, metodo: cobro.metodo, total: Math.round(t * 100) / 100, recibido: con || null, dictado: v.dictado || '', items: v.lineas.map(l => [l.cod, l.n, prod(l.cod).precio]) };
+      const seguro = pon('cola', lee('cola', []).concat([{ d }]));
+      v.lineas = []; v.dictado = ''; oido = ''; nueva = ''; previo = null; cobro = null; guardaV(); cerrarHoja(); pintar();
+      nota(!seguro ? 'Este celular no deja guardar: no cierres la app hasta que se mande.' : 'Venta grabada: ' + pesos(t) + (con ? ' · cambio ' + pesos(con - t) : ''));
+      enviar();
+    }
+    async function enviar() {
+      if (enviando || !lee('cola', []).length) return;
+      enviando = true;
+      try {
+        for (;;) {
+          const lote = lee('cola', []).filter(x => !x.e).slice(0, 25);
+          if (!lote.length) break;
+          const r = await api.llamar('maVentaGuardar', api.token(), lote.map(x => x.d));
+          if (!r || !r.success) { if (r && r.error && $('vz')) nota(r.error); break; }
+          pon('cola', lee('cola', []).filter(x => r.guardadas.indexOf(x.d.id) < 0).map(x => (r.rechazadas[x.d.id] ? { d: x.d, e: r.rechazadas[x.d.id] } : x)));
+          if (!r.guardadas.length) break;
+        }
+      } catch (e) { /* sin señal: se queda en el celular */ } finally { enviando = false; pintar(); }
+    }
+
+    // ---------- punto y ventas de hoy ----------
+    function puntos(alCobrar) { mostrarHoja('<h3>¿En qué punto estás vendiendo?</h3><p>Se queda para todo el día.</p>' + (base.puntos || []).map(p => '<button class="vz-op" data-a="punto" data-v="' + esc(p) + '" aria-pressed="' + (p === v.punto) + '">' + esc(p) + '</button>').join('')); hoja.alCobrar = alCobrar === true; }
+    async function ventas() {
+      mostrarHoja('<h3>Mis ventas de hoy</h3><div class="cargando"><div class="giro"></div>Buscando…</div>'); const mia = hoja;
+      await enviar();
+      let r; try { r = await api.llamar('maVentasHoy', api.token()); } catch (e) { r = { error: 'No hay conexión.' }; }
+      if (hoja !== mia) return;
+      if (!r || !r.success) { mostrarHoja('<h3>Mis ventas de hoy</h3><div class="error">' + esc(r && r.error || 'No se pudo abrir.') + '</div>'); return; }
+      const vivas = r.ventas.filter(x => !x.cancelada), suma = m => vivas.filter(x => !m || x.metodo === m).reduce((s, x) => s + x.total, 0), cola = lee('cola', []).length;
+      mostrarHoja('<h3>Mis ventas de hoy: ' + pesos(suma()) + '</h3><p>' + vivas.length + (vivas.length === 1 ? ' venta' : ' ventas') + Object.keys(METODOS).filter(m => suma(m)).map(m => ' · ' + METODOS[m] + ' ' + pesos(suma(m))).join('') + (cola ? '<br>Faltan ' + cola + ' por mandar.' : '') + '</p>' +
+        (r.ventas.length ? r.ventas.map(x => '<div class="fila"><span' + (x.cancelada ? ' class="gris"' : '') + '><b>' + esc(x.hora) + '</b> · ' + METODOS[x.metodo] + (x.cancelada ? ' · Cancelada' : '') + '<small>' + esc(x.texto) + '</small></span><span class="num">' + pesos(x.total) + (x.cancelada ? '' : '<br><button class="vz-op rojo" style="min-height:44px;margin:4px 0 0;font-size:.8rem;padding:6px 10px" data-a="cancelar" data-v="' + esc(x.id) + '">Cancelar</button>') + '</span></div>').join('') : '<div class="vacio">Todavía no hay ventas grabadas.</div>') + '<button class="vz-op centro" style="margin-top:12px" data-a="cerrar">Cerrar</button>');
+    }
+    async function cancelar(id, si) {
+      if (!si) { mostrarHoja('<h3>¿Cancelar esta venta?</h3><p>Deja de contar, pero queda registrado que se canceló.</p><button class="vz-op rojo" data-a="cancelarsi" data-v="' + esc(id) + '">Sí, cancelar</button><button class="vz-op centro" data-a="ventas">No</button>'); return; }
+      let r; try { r = await api.llamar('maVentaCancelar', api.token(), id); } catch (e) { r = null; }
+      nota(r && r.success ? 'Venta cancelada.' : r && r.error || 'No hay conexión: no se canceló.'); if ($('vz')) ventas();
+    }
+
+    function hacer(a, x) {
+      const cambia = f => { foto(); f(); guardaV(); pintar(); };
+      ({ atras: regresar, cerrar: () => cerrarHoja(), tecla: () => teclear(x), mas, voz, escribir: () => escribir(), puntos: () => puntos(), ventas, enviar: () => { pon('cola', lee('cola', []).map(y => ({ d: y.d }))); pintar(); enviar(); },
+        leer: () => { const t = $('vz_txt').value.trim(); if (!t) return; cerrarHoja(true); aplicar(VT.mejor([t], opciones())); },
+        limpiar: () => { if (oyendo) oyendo.abort(); oido = ''; cambia(() => { v.lineas = []; }); nota('Venta limpia.', true); },
+        deshacer: () => { if (previo) { v.lineas = JSON.parse(previo); previo = null; guardaV(); pintar(); $('vz_nota').innerHTML = ''; } },
+        linea: () => linea(x), menos: () => { cambia(() => quitar(x, 1)); linea(x); }, uno: () => { cambia(() => agregar(x, 1)); linea(x); }, borrar: () => { cambia(() => quitar(x)); cerrarHoja(); nota('Se borró la variedad.', true); },
+        olvidar: () => { const l = v.lineas.find(y => y.cod === x); aprender(l.alias, ''); cambia(() => quitar(x)); cerrarHoja(); nota('Olvidado. Díctalo otra vez y elige el correcto.'); },
+        elegir: () => { const n = hoja.n; cambia(() => agregar(x, n)); teclas = ''; cerrarHoja(); pintar(); }, duda: () => { foto(); resolverDuda(x); }, dudaotro: () => { buscador(dudas[0].n || 1, true); }, omitir: () => cerrarHoja(),
+        cobrar: () => { if (oyendo) { v.cobrar = true; oyendo.stop(); } else cobrar(); }, metodo: () => { cobro.metodo = x; pintaCobro(); }, billete: () => { cobro.con = x; pintaCobro(); }, grabar,
+        punto: () => { const sigue = hoja.alCobrar; v.punto = x; pon('punto', { dia: dia(), punto: x }); cerrarHoja(); pintar(); if (sigue) cobrar(); }, cancelar: () => cancelar(x), cancelarsi: () => cancelar(x, true) })[a]();
+    }
+    window.addEventListener('online', enviar);
+    setTimeout(enviar, 4000);   // lo que se quedó sin mandar la vez pasada
+    return { abrir };
+  })();
+</script>
+
+</body>
+</html>
