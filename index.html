@@ -33,6 +33,8 @@
   .fa-arrow-left { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H5M11 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   .fa-receipt { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14v18l-2.3-1.6L14.4 21 12 19.4 9.600 21l-2.300-1.600L5 21zM8.500 8h7M8.500 12h7' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .fa-keyboard { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='5' width='20' height='14' rx='2.500' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M6 9.500h.01M10 9.500h.01M14 9.500h.01M18 9.500h.01M8 15h8' stroke='%23000' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-volume-high { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4.500v-15L7 9z'/%3E%3Cpath d='M15.500 9a4.200 4.200 0 0 1 0 6M18 6a8.500 8.500 0 0 1 0 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .fa-volume-xmark { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4.500v-15L7 9z'/%3E%3Cpath d='M16 9.500l5 5M21 9.500l-5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .fa-delete-left { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5h13v14H8l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .fa-plus { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23000' stroke-width='2.800' stroke-linecap='round'/%3E%3C/svg%3E"); }
 </style>
@@ -163,6 +165,7 @@
       [/\b(choco|chocolat|chocolates)\b/g, 'chocolate'], [/\bmantequi\b/g, 'mantequilla'], [/\benterera\b/g, 'entera'], [/\bsanta claro\b/g, 'santa clara'], [/\bmedia docena\b/g, '6'], [/\b(una )?docena y media\b/g, '18'], [/\b(un )?litro y medio\b/g, '1.5 l'], [/\bpar(es)? de\b/g, 'par']];
     const NADA = new Set('de del la las el los lo con c y a mas tambien por favor porfavor me da das dame deme quiero quisiera van va ser seria serian son es para llevar eh este esta ese pan panes otros otras pz pza pzas pieza piezas ml l litro litros kg kilo kilos ahi luego entonces cliente pago paga por cantidad'.split(' '));
     const OPCIONAL = new Set(['rellen', 'glasead', 'normal', 'variedad']);
+    const SABOR = new Set('chocolate vainill coco fres pina nuez cajet zarzamor'.split(' '));
     const UNIDAD = /^(pz|pzas?|piezas?|ml|l|litros?)$/, BEBIDA = /^(coca|cola|sprite|fresca|fanta|leche|agua)$/;
 
     const limpio = t => { let s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)[.](\d)/g, '$1·$2').replace(/[,;.]/g, ' , ').replace(/·/g, '.').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -175,8 +178,10 @@
     const clave = t => palabras(limpio(t).split(' ')).join(' ');
 
     function distancia(a, b) { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const f = [i]; for (let j = 1; j <= b.length; j++) f[j] = Math.min(p[j] + 1, f[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = f; } return p[b.length]; }
-    function parecido(a, b) {
-      if (a === b) return 1;
+    // se compara lo mismo muchas veces mientras se dicta: sin memoria, un celular lento se atrasa con quien habla rápido
+    const vistos = new Map();
+    function parecido(a, b) { if (a === b) return 1; const k = a + '|' + b; let r = vistos.get(k); if (r === undefined) { if (vistos.size > 20000) vistos.clear(); r = compara(a, b); vistos.set(k, r); } return r; }
+    function compara(a, b) {
       if (/\d/.test(a + b)) return 0;
       const x = suena(a), y = suena(b), m = Math.min(a.length, b.length);
       if (x === y) return 0.97;
@@ -276,6 +281,22 @@
         }
         return mejorCorte;
       };
+      /** Dictado de corrido, sin decir números: "conchas de vainilla bigotes roles" son tres panes. Cada pedazo debe empezar como un pan y existir; si no, null. */
+      const esCabeza = x => !SABOR.has(x) && o.cat.some(p => parecido(x, p.w[0]) >= 0.85);
+      const separar = (w, mod) => {
+        const ini = w.map((x, i) => i).filter(i => i && w[i - 1] !== 'de' && !NADA.has(w[i]) && esCabeza(raiz(w[i])));
+        if (!ini.length || ini.length > 14) return null;
+        const cortes = [0].concat(ini, w.length), m = [{ v: 0, p: [] }];
+        for (let j = 1; j < cortes.length; j++) for (let i = 0; i < j; i++) {
+          if (!m[i]) continue;
+          const t = w.slice(cortes[i], cortes[j]); while (t.length && LIGA.test(t[t.length - 1])) t.pop();
+          if (!palabras(t).length || (!i && !esCabeza(palabras(t)[0]))) continue;
+          const r = resolver(t, mod).r; if (!r.cod && !r.conocida) continue;
+          const v = m[i].v + (r.cod ? 1 : 3) + 0.5;   // lo menos dudoso y en menos pedazos
+          if (!m[j] || v < m[j].v) m[j] = { v, p: m[i].p.concat([t]) };
+        }
+        const fin = m[cortes.length - 1]; return fin && fin.p.length > 1 ? fin.p : null;
+      };
       const repartir = (l, mod) => {   // l alterna números y panes
         const pon = (n, w, alFinal) => segs.push({ modo: mod, n, w, alFinal }), panes = l.filter(x => x.w), nums = l.filter(x => !x.w).map(x => x.n);
         if (!panes.length) { const p = segs[segs.length - 1]; if (nums.length && p && p.modo === mod && p.n === null && !l.nuevo) { p.n = nums[0]; p.alFinal = true; } return; }
@@ -316,6 +337,7 @@
           const p = sg.w.join(' ').split(/ (?:y|mas) /).map(x => x.split(' '));
           if (p.length > 1 && p.every(x => { const r = resolver(x, sg.modo).r; return r.cod || r.conocida; })) partes = p;
         }
+        if (partes.length === 1 && !entero.r.cod && !entero.r.conocida) partes = separar(sg.w, sg.modo) || partes;
         partes.forEach((w, i) => {
           const x = resolver(w, sg.modo), frase = w.filter(y => !NADA.has(y) || y === 'de').join(' ').replace(/^de /, ''), dicha = i === (sg.alFinal ? partes.length - 1 : 0) ? sg.n : null;
           let n = dicha;
@@ -330,13 +352,26 @@
       if (cobra) out.push({ t: 'grabar', metodo: metodo ? metodo.toUpperCase() : '' });
       return out;
     }
+    /** Junta los pedazos que se dictaron con pausas. "conchas 4" y pausa: el 4 ya es de las conchas. */
+    const juntar = l => l.filter(Boolean).reduce((s, x) => { if (!s) return x; const t = limpio(s.split(' , ').pop()).split(' '); return s + (t.length > 1 && numeroEn(t, t.length - 1) && !numeroEn(t, 0) ? ' , ' : ' ') + x; }, '');
     /** De varias versiones de lo que oyó el celular, la que deja menos dudas. */
     function mejor(textos, o) {
       let r = null;
       textos.filter(Boolean).forEach(x => { const a = interpretar(x, o), malas = a.length ? a.filter(y => y.t === 'noesta' || (y.t === 'duda' && !y.conocida)).length + a.filter(y => y.t === 'duda' && y.conocida).length * 0.3 : 9; if (!r || malas < r.malas) r = { texto: x, acciones: a, malas }; });
       return r || { texto: '', acciones: [] };
     }
-    return { preparar, interpretar, mejor, clave, buscar: (t, cat) => { const q = palabras(limpio(t).split(' ')); if (!q.length) return cat.map(p => p.cod); const r = buscar(q, cat); return r.cod ? [r.cod].concat(cat.filter(p => p.cod !== r.cod && q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod)) : cat.filter(p => q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod); } };
+    // ---- lo que contesta en voz alta: frases cortas, porque el cliente está enfrente ----
+    const cuantos = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+    const dinero = n => { const c = Math.round(Number(n || 0) * 100), p = Math.floor(c / 100); return cuantos(p, 'peso', 'pesos') + (c % 100 ? ' con ' + cuantos(c % 100, 'centavo', 'centavos') : ''); };
+    /** La pregunta de una duda. Pide el sabor sólo si es lo único que cambia entre las opciones. */
+    const pregunta = (d, cat) => {
+      const f = d.frase.replace(/\bpina\b/g, 'piña'), op = d.opciones.map(c => cat.find(p => p.cod === c)).filter(Boolean);
+      if (!d.conocida) return 'No entendí ' + f + '. ' + (op.length ? 'Selecciona de la lista' : 'Busca el producto');
+      if (d.modo === 'quitar') return '¿Cuál quitas? Selecciona de la lista';
+      const sabor = d.clave.split(' ').length === 1 && op.every(p => p.w[0] === op[0].w[0] && p.w.length > 1 && p.w.slice(1).every(x => SABOR.has(x)));
+      return sabor ? '¿' + f + ' de qué sabor?' : f + ', ¿cuál? Selecciona de la lista';
+    };
+    return { preparar, interpretar, mejor, juntar, clave, dinero, pregunta, buscar: (t, cat) => { const q = palabras(limpio(t).split(' ')); if (!q.length) return cat.map(p => p.cod); const r = buscar(q, cat); return r.cod ? [r.cod].concat(cat.filter(p => p.cod !== r.cod && q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod)) : cat.filter(p => q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod); } };
   })();
 </script>
 <script>
@@ -352,7 +387,7 @@
     const lee = (k, def) => { try { const x = localStorage.getItem(llave(k)); return x ? JSON.parse(x) : k in mem ? mem[k] : def; } catch (e) { return k in mem ? mem[k] : def; } };
     const pon = (k, v) => { mem[k] = v; try { localStorage.setItem(llave(k), JSON.stringify(v)); return true; } catch (e) { return false; } };
     const dia = () => { const d = new Date(Date.now() - 3 * 3600000), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
-    let base = null, cat = [], v = { lineas: [] }, teclas = '', oido = '', oyendo = null, dudas = [], hoja = null, cobro = null, previo = null, notaT = 0, enviando = false, reloj = 0, nueva = '';
+    let base = null, cat = [], v = { lineas: [] }, teclas = '', oido = '', oyendo = null, dudas = [], hoja = null, cobro = null, previo = null, notaT = 0, enviando = false, reloj = 0, nueva = '', diciendo = null, hablaT = 0, despierta = false, dicho = 0, cambioDicho = 0, cambioT = 0, aviso = '';
 
     const prod = c => cat.find(p => p.cod === c);
     const total = () => v.lineas.reduce((s, l) => s + l.n * prod(l.cod).precio, 0), piezas = () => v.lineas.reduce((s, l) => s + l.n, 0);
@@ -362,18 +397,19 @@
 
     function usar(b) {
       base = b; cat = VT.preparar(b.productos);
-      const elegido = lee('punto', null); v.punto = elegido && elegido.dia === dia() ? elegido.punto : b.punto || '';
+      const elegido = lee('punto', null); v.punto = elegido && elegido.dia === dia() ? elegido.punto : b.dia === dia() && b.punto || '';   // el punto guardado de otro día no sirve
       v.lineas = v.lineas.filter(l => prod(l.cod));
     }
     async function abrir() {
       const c = lee('carrito', null); v = { lineas: c && Date.now() - c.t < 6 * 3600000 ? c.lineas : [], punto: '' };
-      teclas = ''; oido = ''; hoja = null; dudas = [];
+      teclas = ''; oido = ''; hoja = null; dudas = []; dicho = 0; aviso = '';
       const guardada = lee('base', null);
       if (guardada) { usar(guardada); marco(); } else api.vista('Calculadora de venta', '<div class="cargando" id="vz_carga"><div class="giro"></div>Abriendo…</div>');
       try {
         const r = await api.llamar('maVentaInicio', api.token());
         if (!r || !r.success) throw new Error(r && r.error || 'No se pudo abrir.');
-        pon('base', { productos: r.productos, alias: r.alias, puntos: r.puntos, punto: r.punto });
+        r.dia = dia();
+        pon('base', { dia: r.dia, productos: r.productos, alias: r.alias, puntos: r.puntos, punto: r.punto });
         if (!$('vz') && !$('vz_carga')) return;
         usar(r); if ($('vz')) pintar(); else marco();
       } catch (e) {
@@ -386,14 +422,14 @@
     function marco() {
       api.pantalla('<div class="vz" id="vz"><div class="vz-cab"><button data-a="atras" aria-label="Regresar"><i class="fa-solid fa-arrow-left"></i></button><button class="vz-punto" data-a="puntos" id="vz_punto"></button><span class="vz-hora" id="vz_hora"></span><button data-a="ventas" aria-label="Mis ventas de hoy"><i class="fa-solid fa-receipt"></i></button></div>' +
         '<div id="vz_aviso"></div><div class="vz-lista" id="vz_lista"></div><div class="vz-total"><span id="vz_piezas"></span><b id="vz_total" aria-live="polite"></b></div>' +
-        '<div class="vz-oido"><span id="vz_oido"></span><button data-a="escribir" aria-label="Escribir la venta"><i class="fa-solid fa-keyboard"></i></button></div>' +
+        '<div class="vz-oido"><span id="vz_oido"></span>' + (HABLA ? '<button data-a="bocina" id="vz_bocina" aria-label="Voz de la calculadora"></button>' : '') + '<button data-a="escribir" aria-label="Escribir la venta"><i class="fa-solid fa-keyboard"></i></button></div>' +
         '<div class="vz-tec">' + tecla(7, 7) + tecla(8, 8) + tecla(9, 9) + tecla('b', '<i class="fa-solid fa-delete-left"></i>', 'op" aria-label="Borrar número') + tecla(4, 4) + tecla(5, 5) + tecla(6, 6) + '<button class="mas" data-a="mas"><i class="fa-solid fa-plus"></i><br>Agregar<br>producto</button>' +
         tecla(1, 1) + tecla(2, 2) + tecla(3, 3) + tecla('c', 'C', 'op') + tecla(0, 0) + tecla('x', '×', 'op') + '</div>' +
         '<div class="vz-pie"><button data-a="limpiar" id="vz_limpiar">Limpiar venta</button><button class="voz" data-a="voz" id="vz_voz" aria-label="Dictar la venta"><i class="fa-solid fa-microphone"></i></button><button class="grabar" data-a="cobrar" id="vz_grabar">Grabar venta</button></div><div id="vz_hoja"></div><div id="vz_nota"></div></div>', regresar);
       $('vz').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) hacer(b.dataset.a, b.dataset.v); else if (e.target.classList.contains('vz-fondo')) cerrarHoja(); });
       clearInterval(reloj); reloj = setInterval(hora, 5000); pintar();
     }
-    function regresar() { if (hoja) return cerrarHoja(); if (oyendo) oyendo.abort(); clearInterval(reloj); api.inicio(); }
+    function regresar() { if (hoja) return cerrarHoja(); if (oyendo) oyendo.abort(); callar(); clearInterval(reloj); api.inicio(); }
     function hora() { if ($('vz_hora')) $('vz_hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); else clearInterval(reloj); }
     /** Lo que va entendiendo mientras se dicta: se ve en la lista, pero entra a la venta hasta que se cierra el micrófono. */
     function enVivo() {
@@ -410,15 +446,16 @@
       $('vz_punto').innerHTML = '<small>' + esc(api.usuario.nombre) + '</small>' + (v.punto ? esc(v.punto) : 'Elige tu punto');
       const cola = lee('cola', []), malas = cola.filter(x => x.e).length;
       $('vz_aviso').innerHTML = cola.length ? '<button class="vz-aviso" data-a="enviar">' + (malas ? malas + (malas === 1 ? ' venta no se pudo' : ' ventas no se pudieron') + ' mandar: ' + esc(cola.find(x => x.e).e) : cola.length + (cola.length === 1 ? ' venta guardada' : ' ventas guardadas') + ' en este celular, por mandar') + '</button>' : '';
+      if ($('vz_bocina')) { const si = lee('bocina', true); $('vz_bocina').innerHTML = '<i class="fa-solid fa-volume-' + (si ? 'high' : 'xmark') + '"></i>'; $('vz_bocina').setAttribute('aria-pressed', si); }
       const vivo = enVivo();
       $('vz_lista').innerHTML = v.lineas.length || vivo.html ? '<div class="vz-r enc"><span>Descripción</span><span>Cant.</span><span>Precio U.</span><span>Total</span></div>' + v.lineas.map(l => { const p = prod(l.cod);
         return '<button class="vz-r' + (l.cod === nueva ? ' nueva' : '') + '" data-a="linea" data-v="' + esc(l.cod) + '"><span>' + esc(p.nombre) + '</span><span>' + l.n + '</span><span>' + pesos(p.precio) + '</span><span>' + pesos(l.n * p.precio) + '</span></button>'; }).join('') + vivo.html
-        : oyendo ? '<div class="vz-vacia vz-escucha"><b>' + (oyendo.mudo ? 'Todavía no te oigo' : 'Te escucho…') + '</b>' + (oyendo.mudo ? 'Habla más cerca del celular. Si sigue igual, revisa que el micrófono no esté apagado.' : 'Di la venta completa. Al terminar toca «Listo».') + '</div>'
+        : oyendo ? '<div class="vz-vacia vz-escucha"><b>' + (oyendo.mudo ? 'Todavía no te oigo' : oyendo.listo ? 'Te escucho…' : 'Espera un momento…') + '</b>' + (oyendo.mudo ? 'Habla más cerca del celular. Si sigue igual, revisa que el micrófono no esté apagado.' : 'Di la venta completa. Al terminar toca «Listo».') + '</div>'
         : '<div class="vz-vacia"><b>Toca el micrófono y dicta la venta</b>«2 conchas de vainilla y 3 conos rellenos»<br>o «conchas de vainilla 2, conos rellenos 3»</div>';
       const n = piezas() + vivo.n; $('vz_piezas').textContent = n + (n === 1 ? ' pieza' : ' piezas'); $('vz_total').textContent = pesos(total() + vivo.t);
       if (vivo.html) $('vz_lista').scrollTop = 1e6;
       const m = teclas.split('x'), o = $('vz_oido'); o.className = teclas ? 'num' : '';
-      o.textContent = teclas ? m[0] + (m.length > 1 ? ' × clave ' + m[1] : '') : oyendo ? oido || 'Te escucho… al terminar toca «Listo»' : oido;
+      o.textContent = teclas ? m[0] + (m.length > 1 ? ' × clave ' + m[1] : '') : oyendo ? oido || (oyendo.listo ? 'Te escucho… al terminar toca «Listo»' : 'Abriendo el micrófono…') : oido;
       if ($('vz_voz').classList.toggle('oye', !!oyendo) !== !!$('vz_voz').querySelector('b')) $('vz_voz').innerHTML = oyendo ? '<b>Listo</b>' : '<i class="fa-solid fa-microphone"></i>'; $('vz_limpiar').disabled = $('vz_grabar').disabled = !v.lineas.length && !oyendo;
     }
     function nota(t, deshacer) {
@@ -428,6 +465,28 @@
     }
     function mostrarHoja(html, alCerrar) { hoja = { alCerrar }; $('vz_nota').innerHTML = ''; $('vz_hoja').innerHTML = '<div class="vz-fondo"><div class="vz-hoja" role="dialog" aria-modal="true">' + html + '</div></div>'; }
     function cerrarHoja(sinAviso) { const h = hoja; hoja = null; if ($('vz_hoja')) $('vz_hoja').innerHTML = ''; if (h && h.alCerrar && !sinAviso) h.alCerrar(); }
+
+    // ---------- habla (29/12/2026) ----------
+    // Nunca con el micrófono abierto: se oiría a sí misma. Si el celular no tiene voz en español se queda callada; todo sale también en pantalla.
+    const HABLA = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+    const espanol = () => { const l = HABLA.getVoices(), mx = l.filter(x => /^es[-_]MX/i.test(x.lang)); return { no: l.length > 0 && !l.some(x => /^es/i.test(x.lang)), voz: mx.find(x => /paulina|google|sabina/i.test(x.name)) || (mx.length ? null : l.find(x => /^es[-_](US|419)/i.test(x.lang)) || l.find(x => /^es/i.test(x.lang))) }; };
+    function callar() { clearTimeout(hablaT); clearTimeout(cambioT); if (!HABLA) return; if (HABLA.speaking || HABLA.pending) HABLA.cancel(); diciendo = null; }
+    function decir(t) {
+      if (!HABLA) return;
+      callar(); if (!lee('bocina', true)) return;
+      hablaT = setTimeout(() => {   // un respiro para que el celular suelte el micrófono
+        if (oyendo || !$('vz') || document.hidden) return;
+        const e = espanol(); if (e.no) return;
+        const u = new SpeechSynthesisUtterance(t), fin = () => { if (diciendo === u) diciendo = null; };
+        u.lang = e.voz ? e.voz.lang.replace('_', '-') : 'es-MX'; if (e.voz) u.voice = e.voz; u.onend = u.onerror = fin;
+        diciendo = u; HABLA.speak(u);
+      }, 250);
+    }
+    function decirTotal(antes) { dicho = total(); decir((antes || '') + 'Son ' + VT.dinero(dicho)); }
+    function decirCambio() { const c = Number(cobro && cobro.con) || 0, k = c - total(); if (k > 0) { cambioDicho = k; decir('Cambio: ' + VT.dinero(k)); } }
+    // El iPhone sólo deja hablar si la primera vez fue al tocar la pantalla. Los toques del micrófono (abrir o «Listo») no se usan: le quitarían el sonido. Se corta pronto para que no se quede ocupando el audio.
+    document.addEventListener('click', e => { if (despierta || !HABLA || !IPHONE || oyendo || (e.target.closest && e.target.closest('[data-a="voz"]'))) return; despierta = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-MX'; HABLA.speak(u); setTimeout(() => { if (!diciendo && !oyendo && (HABLA.speaking || HABLA.pending)) HABLA.cancel(); }, 400); }, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) callar(); });
 
     // ---------- lo que se dicta ----------
     function agregar(cod, n, al) {
@@ -452,18 +511,21 @@
       });
       teclas = ''; guardaV(); pintar();
       if ($('vz_lista')) $('vz_lista').scrollTop = 1e6;
+      aviso = !r.acciones.length ? 'No entendí ningún producto. ' : noEsta.length ? 'No está en la venta: ' + noEsta.join(', ') + '. ' : quito ? 'Listo, se quitó. ' : '';
       if (!r.acciones.length) nota('No entendí ningún producto. Intenta otra vez.');
       else if (noEsta.length) nota('No está en la venta: ' + noEsta.join(', '));
       else if (quito) nota('Listo, se quitó.', true);
       if (cobra) v.cobrar = cobra.metodo || true;
+      if (!r.acciones.length && !v.cobrar) { decir(aviso + 'Intenta otra vez'); aviso = ''; return; }
       siguienteDuda();
     }
     function siguienteDuda() {
       const d = dudas[0];
-      if (!d) { if (v.cobrar && v.lineas.length) cobrar(v.cobrar === true ? '' : v.cobrar); v.cobrar = null; return; }
+      if (!d) { if (v.lineas.length) decirTotal(aviso); else if (aviso) decir(aviso); aviso = ''; if (v.cobrar && v.lineas.length) cobrar(v.cobrar === true ? '' : v.cobrar); v.cobrar = null; return; }
       mostrarHoja('<h3>' + (d.conocida ? '¿Cuál «' + esc(d.frase) + '»?' : 'No conozco «' + esc(d.frase) + '»') + '</h3><p>' + (d.modo === 'quitar' ? 'Elige cuál quitas.' : (d.n || 1) + (d.n > 1 ? ' piezas' : ' pieza') + (d.conocida ? '' : '. Elige qué pan es y lo recuerdo para la próxima.')) + '</p>' +
         (oido ? '<p>Oí: «' + esc(oido) + '»</p>' : '') + d.opciones.map(c => '<button class="vz-op" data-a="duda" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') +
         (d.modo === 'quitar' ? '' : '<button class="vz-op centro" data-a="dudaotro">Buscar otro producto</button>') + '<button class="vz-op rojo" data-a="omitir">No agregar</button>', () => { dudas.shift(); siguienteDuda(); });
+      decir(aviso + VT.pregunta(d, cat)); aviso = '';
     }
     function resolverDuda(c) {
       const d = dudas.shift(); cerrarHoja(true);
@@ -474,7 +536,7 @@
     function aprender(k, c) {
       if (!k) return;
       base.alias = Object.assign({}, base.alias); if (c) base.alias[k] = c; else delete base.alias[k];
-      pon('base', { productos: base.productos, alias: base.alias, puntos: base.puntos, punto: base.punto });
+      pon('base', { dia: base.dia, productos: base.productos, alias: base.alias, puntos: base.puntos, punto: base.punto });
       api.llamar('maVentaAprender', api.token(), { frase: k, codigo: c || '' }).catch(() => { /* queda en este celular */ });
     }
 
@@ -487,8 +549,9 @@
       if (oyendo) { oyendo.stop(); return; }
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!R) return escribir('Este navegador no escucha directamente.');
-      let r = null, vivo = false, cerrar = false, sordo = 0, abrio = false, fallas = 0, hecho = false, error = '', callado = 0, partes = [], tramo = [];
-      const mejor = l => (l.length > 1 ? VT.mejor(l, opciones()).texto : l[0] || '').trim(), texto = () => partes.concat(tramo.map(mejor)).filter(Boolean).join(' ');
+      const hablaba = !!HABLA && (HABLA.speaking || HABLA.pending); callar();
+      let r = null, vivo = false, cerrar = false, sordo = 0, abrio = false, fallas = 0, hecho = false, error = '', callado = 0, partes = [], tramo = [], paso = 'no abrió';
+      const mejor = l => (l.length > 1 ? VT.mejor(l, opciones()).texto : l[0] || '').trim(), texto = () => VT.juntar(partes.concat(tramo.map(mejor)));
       const esperar = ms => { clearTimeout(callado); callado = setTimeout(() => yo.stop(), ms); };
       const terminar = () => {
         if (hecho) return;
@@ -500,7 +563,7 @@
         else if (error === 'atorado') escribir('El micrófono no respondió. Cierra el navegador por completo, vuelve a abrirlo e intenta otra vez.');
         else if (error === 'network') escribir('La voz necesita internet.');
         else if (v.cobrar) siguienteDuda();
-        else if (error !== 'aborted') nota('No te escuché. Toca el micrófono e intenta otra vez.');
+        else if (error !== 'aborted') { nota('No te escuché. Toca el micrófono e intenta otra vez.' + (api.ambiente === 'PRACTICA2' ? ' (código: ' + paso + (error ? ', ' + error : '') + ')' : '')); decir('No te escuché. Intenta otra vez'); }
       };
       const yo = {
         stop: () => { cerrar = true; clearTimeout(callado); if (!vivo) return terminar(); setTimeout(terminar, 1500); try { r.stop(); } catch (e) { terminar(); } },
@@ -512,10 +575,11 @@
         r.onresult = e => {
           if (hecho) return;
           clearTimeout(sordo); yo.mudo = false;
-          tramo = Array.from(e.results, x => Array.from(x, a => a.transcript)); oido = texto(); pintar(); esperar(PAUSA);
+          tramo = Array.from(e.results, x => (x.isFinal ? Array.from(x, a => a.transcript) : [x[0].transcript])); oido = texto(); pintar(); esperar(PAUSA);
           if (e.results[e.results.length - 1].isFinal && VT.interpretar(oido, opciones()).some(a => a.t === 'grabar' || a.t === 'limpiar')) yo.stop();
         };
-        r.onstart = () => { abrio = true; fallas = 0; };
+        r.onstart = () => { abrio = true; fallas = 0; if (!yo.listo) { yo.listo = true; pintar(); } if (paso === 'no abrió') paso = 'abrió'; };
+        r.onaudiostart = () => { if (paso === 'abrió' || paso === 'no abrió') paso = 'con audio'; }; r.onspeechstart = () => { paso = 'oyó voz'; };   // hasta dónde llegó, para saber qué falla en cada celular
         r.onerror = e => { error = e.error; };
         r.onend = () => {
           vivo = false; if (hecho) return;
@@ -526,8 +590,9 @@
         };
         r.start(); vivo = true;
       };
-      oido = ''; oyendo = yo; esperar(12000); sordo = setTimeout(() => { yo.mudo = true; pintar(); }, 5000);
-      try { abrirlo(); pintar(); } catch (e) { yo.abort(); pintar(); escribir('No se pudo abrir el micrófono.'); }
+      oido = ''; oyendo = yo; esperar(8000); sordo = setTimeout(() => { yo.mudo = true; pintar(); }, 5000);
+      const abre = () => { if (hecho || cerrar) return; try { abrirlo(); pintar(); } catch (e) { yo.abort(); pintar(); escribir('No se pudo abrir el micrófono.'); } };
+      if (hablaba) { pintar(); setTimeout(abre, 350); } else abre();   // si estaba hablando, primero suelta la bocina
     }
     function escribir(motivo) {
       mostrarHoja('<h3>Escribe o dicta con el teclado</h3><p>' + esc(motivo ? motivo + ' ' : '') + 'También puedes tocar el micrófono del teclado de tu celular.</p><input id="vz_txt" autocomplete="off" enterkeyhint="done" placeholder="2 conchas de vainilla y un bigote" aria-label="Venta"><button class="vz-op fuerte" data-a="leer">Agregar a la venta</button>');
@@ -557,24 +622,26 @@
     }
 
     // ---------- cobrar y grabar ----------
-    function cobrar(metodo) { if (!v.punto) { puntos(true); return; } cobro = { metodo: metodo || '', con: '' }; pintaCobro(); }
+    function cobrar(metodo) { if (!v.punto) { puntos(true); return; } cobro = { metodo: metodo || '', con: '' }; cambioDicho = 0; pintaCobro(); if (total() !== dicho) decirTotal(); }
     function pintaCobro() {
       const t = total(), con = Number(cobro.con) || 0, billetes = [50, 100, 200, 500].filter(b => b >= t).slice(0, 3);
       mostrarHoja('<h3>Cobrar ' + pesos(t) + '</h3><p>' + esc(v.punto) + '</p><div class="vz-tres">' + Object.keys(METODOS).map(m => '<button class="vz-op" data-a="metodo" data-v="' + m + '" aria-pressed="' + (cobro.metodo === m) + '">' + METODOS[m] + '</button>').join('') + '</div>' +
         (cobro.metodo === 'EFECTIVO' ? '<p style="margin:8px 0 6px">¿Con cuánto paga? (opcional)</p>' + (billetes.length ? '<div class="vz-tres">' + billetes.map(b => '<button class="vz-op" data-a="billete" data-v="' + b + '" aria-pressed="' + (con === b) + '">$' + b + '</button>').join('') + '</div>' : '') +
           '<input id="vz_con" type="number" inputmode="decimal" min="0" placeholder="Otra cantidad" aria-label="Con cuánto paga" value="' + esc(cobro.con) + '"><h3 id="vz_cambio" style="text-align:center;min-height:28px;margin-bottom:10px"></h3>' : '') +
         '<button class="vz-op fuerte" data-a="grabar"' + (cobro.metodo ? '' : ' disabled') + '>Grabar venta</button><button class="vz-op centro" data-a="cerrar">Seguir agregando</button>');
-      if ($('vz_con')) { $('vz_con').addEventListener('input', e => { cobro.con = e.target.value; cambio(); }); cambio(); }
+      if ($('vz_con')) { $('vz_con').addEventListener('input', e => { cobro.con = e.target.value; cambio(); clearTimeout(cambioT); cambioT = setTimeout(decirCambio, 1000); }); cambio(); }
     }
     function cambio() { const c = Number(cobro.con) || 0, t = total(); $('vz_cambio').textContent = !c ? '' : c < t ? 'Faltan ' + pesos(t - c) : 'Cambio: ' + pesos(c - t); }
     function grabar() {
       if (!cobro || !cobro.metodo || !v.lineas.length) return;
       const con = cobro.metodo === 'EFECTIVO' ? Number(cobro.con) || 0 : 0, t = total();
-      if (con && con < t) { nota('Falta dinero: paga con ' + pesos(con) + ' y son ' + pesos(t) + '.'); return; }
+      if (con && con < t) { nota('Falta dinero: paga con ' + pesos(con) + ' y son ' + pesos(t) + '.'); decir('Faltan ' + VT.dinero(t - con)); return; }
       const d = { id: 'VTA-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12), momento: new Date().toISOString(), punto: v.punto, metodo: cobro.metodo, total: Math.round(t * 100) / 100, recibido: con || null, dictado: v.dictado || '', items: v.lineas.map(l => [l.cod, l.n, prod(l.cod).precio]) };
+      const faltaCambio = con > t && (cambioDicho !== con - t || diciendo);
       const seguro = pon('cola', lee('cola', []).concat([{ d }]));
-      v.lineas = []; v.dictado = ''; oido = ''; nueva = ''; previo = null; cobro = null; guardaV(); cerrarHoja(); pintar();
+      v.lineas = []; v.dictado = ''; oido = ''; nueva = ''; previo = null; cobro = null; dicho = 0; guardaV(); cerrarHoja(); pintar();
       nota(!seguro ? 'Este celular no deja guardar: no cierres la app hasta que se mande.' : 'Venta grabada: ' + pesos(t) + (con ? ' · cambio ' + pesos(con - t) : ''));
+      decir((!seguro ? 'Cuidado: este celular no deja guardar. No cierres la página' : navigator.onLine === false ? 'Guardada en el celular. Se envía cuando haya señal' : 'Venta guardada') + (faltaCambio ? '. Cambio: ' + VT.dinero(con - t) : ''));
       enviar();
     }
     async function enviar() {
@@ -614,12 +681,13 @@
       const cambia = f => { foto(); f(); guardaV(); pintar(); };
       ({ atras: regresar, cerrar: () => cerrarHoja(), tecla: () => teclear(x), mas, voz, escribir: () => escribir(), puntos: () => puntos(), ventas, enviar: () => { pon('cola', lee('cola', []).map(y => ({ d: y.d }))); pintar(); enviar(); },
         leer: () => { const t = $('vz_txt').value.trim(); if (!t) return; cerrarHoja(true); aplicar(VT.mejor([t], opciones())); },
-        limpiar: () => { if (oyendo) oyendo.abort(); oido = ''; cambia(() => { v.lineas = []; }); nota('Venta limpia.', true); },
+        bocina: () => { const si = !lee('bocina', true); pon('bocina', si); pintar(); if (!si) { callar(); nota('Voz apagada.'); } else if (espanol().no) nota('Este celular no tiene voz en español: instálala en sus ajustes de texto a voz.'); else { nota('Voz prendida.'); decir('Voz prendida'); } },
+        limpiar: () => { if (oyendo) oyendo.abort(); callar(); dicho = 0; oido = ''; cambia(() => { v.lineas = []; }); nota('Venta limpia.', true); },
         deshacer: () => { if (previo) { v.lineas = JSON.parse(previo); previo = null; guardaV(); pintar(); $('vz_nota').innerHTML = ''; } },
         linea: () => linea(x), menos: () => { cambia(() => quitar(x, 1)); linea(x); }, uno: () => { cambia(() => agregar(x, 1)); linea(x); }, borrar: () => { cambia(() => quitar(x)); cerrarHoja(); nota('Se borró la variedad.', true); },
         olvidar: () => { const l = v.lineas.find(y => y.cod === x); aprender(l.alias, ''); cambia(() => quitar(x)); cerrarHoja(); nota('Olvidado. Díctalo otra vez y elige el correcto.'); },
         elegir: () => { const n = hoja.n; cambia(() => agregar(x, n)); teclas = ''; cerrarHoja(); pintar(); }, duda: () => { foto(); resolverDuda(x); }, dudaotro: () => { buscador(dudas[0].n || 1, true); }, omitir: () => cerrarHoja(),
-        cobrar: () => { if (oyendo) { v.cobrar = true; oyendo.stop(); } else cobrar(); }, metodo: () => { cobro.metodo = x; pintaCobro(); }, billete: () => { cobro.con = x; pintaCobro(); }, grabar,
+        cobrar: () => { if (oyendo) { v.cobrar = true; oyendo.stop(); } else cobrar(); }, metodo: () => { cobro.metodo = x; pintaCobro(); }, billete: () => { cobro.con = x; pintaCobro(); decirCambio(); }, grabar,
         punto: () => { const sigue = hoja.alCobrar; v.punto = x; pon('punto', { dia: dia(), punto: x }); cerrarHoja(); pintar(); if (sigue) cobrar(); }, cancelar: () => cancelar(x), cancelarsi: () => cancelar(x, true) })[a]();
     }
     window.addEventListener('online', enviar);
