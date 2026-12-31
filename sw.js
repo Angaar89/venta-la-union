@@ -1,4 +1,4 @@
-const V = 'venta-mBQ1eC7iYvtR-01481c9412', BASE = ['./', 'manifest.webmanifest', 'icono.svg'];
+const V = 'venta-mBQ1eC7iYvtR-798b829a1c', BASE = ['./', 'manifest.webmanifest', 'icono.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(BASE))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('venta-mBQ1eC7iYvtR-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;

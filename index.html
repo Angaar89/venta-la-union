@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0a0e27">
+<meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Calculadora de venta</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,14 +13,15 @@
 <style>
   :root { --ambar: #f59e0b; --ambar-claro: #fcd34d; --marino: #0a0e27; --marino-2: #151a3a; --texto: #1f2433; --texto-2: #5b6072; --verde: #047857; --rojo: #b91c1c; --borde: #e7e2db; --radio: 16px; --brasa: linear-gradient(145deg, #f59e0b 0%, #d97706 45%, #b45309 100%); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f3f1ee; color: var(--texto); }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #fff; color: #0b1026; }
   button, input { font-family: inherit; }
-  .hoja { max-width: 460px; margin: 0 auto; padding: 32px 18px; }
-  .hoja h1 { font-size: 1.5rem; margin-bottom: 4px; } .hoja p { color: var(--texto-2); line-height: 1.5; margin-bottom: 16px; }
+  .hoja { max-width: 420px; min-height: 100dvh; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; justify-content: center; }
+  .hoja::before { content: ''; width: 68px; height: 68px; border-radius: 20px; background: url(icono.svg) center/cover; margin-bottom: 22px; }
+  .hoja h1 { font-size: 1.9rem; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 6px; text-wrap: balance; } .hoja p { color: #5b6275; line-height: 1.5; margin-bottom: 26px; }
   .hoja label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
-  .hoja input { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 14px; font-size: 1.05rem; margin-bottom: 12px; background: #fff; }
-  .boton { display: block; width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--borde); background: #fff; color: var(--texto); font-weight: 700; font-size: 1rem; margin-bottom: 10px; cursor: pointer; }
-  .boton.fuerte { background: var(--marino); border-color: var(--marino); color: #fff; } .boton:disabled { opacity: .5; }
+  .hoja input { width: 100%; border: 0; border-radius: 16px; padding: 17px 16px; font-size: 1.05rem; margin-bottom: 12px; background: #f2f4f8; } .hoja input:focus-visible, .boton:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .boton { display: block; width: 100%; min-height: 58px; border-radius: 16px; border: 0; background: #f2f4f8; color: #0b1026; font-weight: 700; font-size: 1rem; margin-bottom: 10px; cursor: pointer; }
+  .boton.fuerte { background: #0b1026; color: #fff; } .boton:disabled { opacity: .5; }
   .fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--borde); font-size: .92rem; } .fila:last-child { border-bottom: 0; }
   .fila .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .fila small { display: block; color: var(--texto-2); font-size: .76rem; } .gris { color: #6b7280; }
   .vacio { border: 1px dashed var(--borde); border-radius: var(--radio); padding: 18px; text-align: center; color: var(--texto-2); }
@@ -108,50 +109,59 @@
   })();
 </script>
 <style>
-  .vz { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #f3f1ee; max-width: 560px; margin: 0 auto; }
-  .vz button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
-  .vz-cab { display: flex; align-items: center; gap: 10px; background: linear-gradient(160deg, var(--marino), var(--marino-2)); color: #fff; padding: 8px 12px; }
-  .vz-cab > button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 12px; min-height: 44px; min-width: 44px; }
-  .vz-cab .vz-punto { flex: 1; min-width: 0; text-align: left; padding: 4px 12px; font-size: .9rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vz-punto small { display: block; font-size: .7rem; font-weight: 500; color: #c9cbd6; }
-  .vz-hora { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ambar-claro); }
-  .vz-aviso { background: #fef3c7; color: #78350f; font-size: .8rem; font-weight: 600; padding: 7px 14px; border: 0; width: 100%; text-align: left; }
-  .vz-lista { flex: 1; min-height: 0; overflow: auto; background: #fff; }
-  .vz-r { display: grid; grid-template-columns: 1fr 44px 58px 70px; gap: 6px; align-items: center; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--borde); background: #fff; text-align: right; font-size: .95rem; font-variant-numeric: tabular-nums; color: var(--texto); }
-  .vz-r > :first-child { text-align: left; font-weight: 600; overflow-wrap: anywhere; }
-  .vz-r > :last-child { font-weight: 800; }
-  .vz-r.enc { position: sticky; top: 0; background: #faf8f5; font-size: .7rem; color: var(--texto-2); padding: 7px 14px; cursor: default; }
-  .vz-r.nueva { background: #fffbeb; }
-  .vz-vacia { padding: 26px 24px; text-align: center; color: var(--texto-2); line-height: 1.5; }
-  .vz-r.viva { background: #fffbeb; color: #78350f; }
-  .vz-escucha b { color: var(--rojo) !important; font-size: 1.3rem !important; }
-  .vz-vacia b { display: block; color: var(--texto); font-size: 1.02rem; margin-bottom: 6px; }
-  .vz-total { display: flex; justify-content: space-between; align-items: center; background: var(--marino); color: #fff; padding: 8px 16px; }
-  .vz-total span { font-size: .85rem; color: #c9cbd6; } .vz-total b { font-size: 1.9rem; color: var(--ambar-claro); font-variant-numeric: tabular-nums; }
-  .vz-oido { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 16px; font-size: .92rem; background: #fff; border-bottom: 1px solid var(--borde); }
-  .vz-oido span { flex: 1; min-width: 0; max-height: 40px; overflow: hidden; } .vz-oido span.num { font-size: 1.4rem; font-weight: 800; }
-  .vz-oido button { border: 0; background: none; color: var(--marino); font-weight: 700; min-width: 44px; min-height: 44px; padding: 0 10px; }
-  .vz-tec { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(44px, 7dvh); gap: 6px; padding: 8px 10px 0; }
-  .vz-tec button { border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: 1.3rem; font-weight: 700; color: var(--texto); }
-  .vz-tec button:active { background: #fde9c4; }
-  .vz-tec .op { background: #e9e6e1; font-size: 1.1rem; } .vz-tec .mas { grid-row: span 3; background: var(--marino); color: #fff; font-size: .85rem; line-height: 1.5; }
-  .vz-pie { display: grid; grid-template-columns: 1fr 84px 1fr; gap: 10px; align-items: center; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
-  .vz-pie button { min-height: 54px; border-radius: 14px; border: 1px solid var(--borde); background: #fff; font-weight: 700; font-size: .92rem; color: var(--texto); }
-  .vz-pie .grabar { background: var(--verde); border-color: var(--verde); color: #fff; } .vz-pie button:disabled { opacity: .45; }
-  .vz-pie .voz { width: 76px; height: 76px; justify-self: center; border-radius: 50%; border: 0; background: var(--brasa); color: #fff; font-size: 1.8rem; box-shadow: 0 6px 16px rgba(217,119,6,.35); }
-  .vz-pie .voz.oye { background: var(--rojo); font-size: 1rem; animation: vzoye 1.1s ease-in-out infinite; } @keyframes vzoye { 50% { box-shadow: 0 0 0 12px rgba(185,28,28,.18); } }
-  .vz-fondo { position: absolute; inset: 0; background: rgba(10,14,39,.5); display: flex; align-items: flex-end; z-index: 2; }
-  .vz-hoja { background: #fff; width: 100%; max-height: 88%; overflow: auto; border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
-  .vz-hoja h3 { font-size: 1.12rem; margin-bottom: 4px; } .vz-hoja p { color: var(--texto-2); font-size: .88rem; margin-bottom: 12px; }
-  .vz-op { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: .97rem; font-weight: 600; color: var(--texto); text-align: left; }
-  .vz-op[aria-pressed="true"] { border-color: var(--marino); background: var(--marino); color: #fff; }
-  .vz-op.rojo { color: var(--rojo); border-color: #fca5a5; justify-content: center; } .vz-op.fuerte { background: var(--verde); border-color: var(--verde); color: #fff; justify-content: center; } .vz-op.centro { justify-content: center; } .vz-op:disabled { opacity: .45; }
-  .vz-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .vz-tres .vz-op { justify-content: center; padding: 10px 4px; font-size: .88rem; }
-  .vz-cant { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 8px 0 16px; } .vz-cant b { font-size: 2rem; min-width: 60px; text-align: center; } .vz-cant button { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--borde); background: #f7f5f2; font-size: 1.6rem; font-weight: 700; color: var(--texto); }
-  .vz-hoja input { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 13px 14px; font: 600 1.05rem 'Inter', sans-serif; margin-bottom: 10px; }
-  .vz-nota { position: absolute; left: 12px; right: 12px; bottom: 108px; background: #1f2433; color: #fff; border-radius: 12px; padding: 6px 8px 6px 14px; min-height: 48px; display: flex; align-items: center; gap: 10px; font-size: .9rem; z-index: 3; } .vz-nota span { flex: 1; } .vz-nota button { border: 0; background: none; color: var(--ambar-claro); font-weight: 800; min-height: 44px; padding: 0 10px; }
-  .vz-nota.arriba { bottom: auto; top: 12px; }
-  @media (prefers-reduced-motion: reduce) { .vz-pie .voz.oye { animation: none; } }
+  /* Pantalla rediseñada el 30/12/2026: arriba la venta, abajo la consola con total, voz y agregar. Los números salen sólo al agregar o corregir. */
+  .vz { --tinta: #0b1026; --suave: #5b6275; --linea: #e6e8ee; --nube: #f2f4f8; position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #fff; color: var(--tinta); max-width: 560px; margin: 0 auto; }
+  .vz button { font-family: inherit; cursor: pointer; touch-action: manipulation; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .vz button:focus-visible, .vz input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .vz-cab { display: flex; align-items: center; gap: 4px; padding: 8px 8px 6px; }
+  .vz-cab > button { background: none; border: 0; border-radius: 14px; min-height: 48px; min-width: 48px; font-size: 1.1rem; }
+  .vz-cab > button:active { background: var(--nube); }
+  .vz-cab .vz-punto { flex: 1; min-width: 0; text-align: left; padding: 4px 6px; font-size: 1.02rem; font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vz-punto small { display: block; font-size: .78rem; font-weight: 500; letter-spacing: 0; color: var(--suave); }
+  .vz-hora { font-size: .92rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--suave); }
+  .vz-aviso { background: #fef3c7; color: #78350f; font-size: .84rem; font-weight: 600; min-height: 44px; padding: 8px 16px; border: 0; width: 100%; text-align: left; }
+  .vz-barra { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 20px; font-size: .86rem; color: var(--suave); border-bottom: 1px solid var(--linea); } .vz-barra[hidden] { display: none; }
+  .vz-barra button { border: 0; background: none; font-size: .86rem; font-weight: 600; color: var(--suave); min-height: 44px; padding: 0 12px; }
+  .vz-lista { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+  .vz-r { flex: none; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; width: 100%; min-height: 62px; padding: 9px 20px; border: 0; border-bottom: 1px solid var(--linea); background: none; text-align: left; font-variant-numeric: tabular-nums; }
+  .vz-r > i { font-style: normal; font-size: 1.05rem; font-weight: 700; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 13px; background: var(--nube); display: grid; place-items: center; }
+  .vz-r > span { min-width: 0; font-size: 1rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; } .vz-r small { display: block; margin-top: 2px; font-size: .82rem; font-weight: 500; color: var(--suave); }
+  .vz-r > b { font-size: 1.08rem; font-weight: 700; }
+  button.vz-r:active { background: var(--nube); }
+  .vz-r.nueva > i, .vz-r.viva > i { background: #fde9c4; color: #713f12; } .vz-r.viva { background: #fffaf0; }
+  .vz-vacia { margin: auto; padding: 20px 32px; text-align: center; color: var(--suave); font-size: .95rem; line-height: 1.55; max-width: 380px; }
+  .vz-vacia b { display: block; color: var(--tinta); font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 10px; text-wrap: balance; }
+  .vz-consola { background: #0b1026; color: #fff; border-radius: 28px 28px 0 0; padding: 16px 20px calc(14px + env(safe-area-inset-bottom)); }
+  .vz-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .vz-total span { display: block; font-size: .82rem; color: #aeb4c8; } .vz-total b { display: block; font-size: 2.7rem; font-weight: 700; line-height: 1.08; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .vz-total b.largo { font-size: 2rem; }
+  .vz-total .grabar { flex: none; min-height: 54px; padding: 0 20px; border: 0; border-radius: 16px; background: #fff; color: #0b1026; font-size: 1rem; font-weight: 700; } .vz-total .grabar:disabled { background: #1c2340; color: #8b92aa; cursor: default; }
+  .vz-oido { display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; margin-top: 4px; font-size: .9rem; line-height: 1.3; color: #cdd2e1; text-align: center; } .vz-oido span { max-height: 2.6em; overflow: hidden; overflow-wrap: anywhere; }
+  .vz-ondas { display: none; align-items: center; gap: 3px; height: 20px; flex: none; } .vz-ondas i { width: 3px; height: 100%; border-radius: 2px; background: #fbbf24; transform: scaleY(.3); animation: vzonda .9s ease-in-out infinite; } .vz-ondas i:nth-child(2) { animation-delay: .15s; } .vz-ondas i:nth-child(3) { animation-delay: .3s; } .vz-ondas i:nth-child(4) { animation-delay: .45s; }
+  .vz.listo .vz-ondas { display: flex; } @keyframes vzonda { 50% { transform: scaleY(1); } }
+  .vz-pie { display: grid; grid-template-columns: 1fr 92px 1fr; gap: 8px; align-items: center; min-height: 108px; }
+  .vz-lado { justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; font-size: .8rem; font-weight: 600; white-space: nowrap; color: #e4e7f0 !important; min-width: 92px; padding: 4px 0; }
+  .vz-lado > i { font-style: normal; width: 54px; height: 54px; border-radius: 50%; background: #1c2340; display: grid; place-items: center; font-size: 1.3rem; } .vz-lado:active > i { background: #2b3459; }
+  .vz-lado[aria-pressed="false"] { color: #aeb4c8 !important; } .vz-lado[aria-pressed="false"] > i { background: none; box-shadow: inset 0 0 0 1.5px #3a4365; }
+  .vz-pie .voz { width: 88px; height: 88px; justify-self: center; border-radius: 50%; border: 0; background: linear-gradient(150deg, #fcd34d, #f59e0b 60%, #ea8a04); color: #0b1026; font-size: 2.1rem; box-shadow: 0 0 0 7px rgba(245,158,11,.16); transition: transform .12s; } .vz-pie .voz:active { transform: scale(.95); }
+  .vz-pie .voz.oye { background: #dc2626; color: #fff; font-size: 1.08rem; animation: vzoye 1.4s ease-out infinite; } @keyframes vzoye { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } 100% { box-shadow: 0 0 0 20px rgba(239,68,68,0); } }
+  .vz-fondo { position: absolute; inset: 0; background: rgba(11,16,38,.55); display: flex; align-items: flex-end; z-index: 2; }
+  .vz-hoja { background: #fff; width: 100%; max-height: 92%; overflow: auto; overscroll-behavior: contain; border-radius: 28px 28px 0 0; padding: 24px 20px calc(18px + env(safe-area-inset-bottom)); }
+  .vz-hoja h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 6px; text-wrap: balance; } .vz-hoja p { color: var(--suave); font-size: .92rem; line-height: 1.45; margin-bottom: 14px; }
+  .vz-op { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; margin-bottom: 8px; border: 0; border-radius: 16px; background: var(--nube); font-size: 1rem; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; } .vz-op:active { background: #e3e7ef; }
+  .vz-op[aria-pressed="true"] { background: #fff7e0; box-shadow: inset 0 0 0 2px #d97706; }
+  .vz .vz-op.rojo { color: #b91c1c; justify-content: center; background: none; } .vz .vz-op.fuerte { background: #0b1026; color: #fff; justify-content: center; min-height: 58px; font-size: 1.05rem; } .vz-op.centro { justify-content: center; background: none; color: var(--suave); } .vz-op:disabled { opacity: .4; cursor: default; }
+  .vz-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .vz-tres .vz-op { justify-content: center; padding: 10px 4px; font-size: .9rem; }
+  .vz-hoja .vz-pregunta { color: var(--tinta); font-size: 1.12rem; font-weight: 700; line-height: 1.3; margin: 0 0 10px; text-wrap: balance; }
+  .vz .vz-platica { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; margin-bottom: 12px; padding: 8px 16px 8px 8px; border: 0; border-radius: 18px; background: #0b1026; color: #fff; font-size: .98rem; font-weight: 600; text-align: left; } .vz-platica > .fa-solid { flex: none; width: 1.3em; height: 1.3em; margin: 0 4px 0 12px; background: #fbbf24; } .vz-platica > span { min-width: 0; max-height: 2.6em; overflow: hidden; line-height: 1.3; }
+  .vz .vz-platica.oye { background: #b91c1c; } .vz-platica.oye > .fa-solid { background: #fff; } .vz-platica .vz-ondas i { background: #fff; }
+  .vz-cant { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; } .vz-cant b { font-size: 3.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .vz-cant button { width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--nube); font-size: 1.7rem; font-weight: 500; } .vz-cant button:disabled { opacity: .4; }
+  .vz-tec { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(46px, 7dvh); gap: 6px; margin-bottom: 14px; } .vz-tec button { border: 0; border-radius: 16px; background: none; font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; } .vz-tec button:active { background: var(--nube); } .vz-tec .op { font-size: 1.15rem; color: var(--suave); }
+  .vz-hoja input { width: 100%; border: 0; border-radius: 16px; background: var(--nube); color: var(--tinta); padding: 16px; font: 600 1.05rem 'Inter', system-ui, sans-serif; margin-bottom: 10px; } .vz-hoja input::placeholder { color: #6b7287; font-weight: 500; }
+  .vz-hoja.alta h3 { margin-bottom: 14px; } .vz-hoja.alta { height: 92%; display: flex; flex-direction: column; overflow: hidden; } .vz-hoja.alta #vz_res { flex: 1; min-height: 0; overflow: auto; }
+  .vz-nota { position: absolute; left: 12px; right: 12px; top: 62px; background: #0b1026; color: #fff; border-radius: 16px; padding: 6px 8px 6px 18px; min-height: 52px; display: flex; align-items: center; gap: 10px; font-size: .94rem; font-weight: 500; z-index: 3; box-shadow: 0 10px 28px rgba(11,16,38,.28); } .vz-nota span { flex: 1; } .vz-nota button { border: 0; background: none; color: #fcd34d; font-weight: 700; min-height: 44px; padding: 0 12px; }
+  .vz-nota.arriba { top: 12px; box-shadow: 0 0 0 1px #3a4365, 0 10px 28px rgba(11,16,38,.4); }
+  @media (max-height: 620px) { .vz-consola { padding-top: 12px; } .vz-pie { min-height: 98px; } .vz-pie .voz { width: 80px; height: 80px; } .vz-total b { font-size: 2.3rem; } .vz-oido { height: 40px; } .vz-r { min-height: 56px; padding: 6px 20px; } }
+  @media (prefers-reduced-motion: reduce) { .vz-pie .voz.oye, .vz-ondas i { animation: none; } .vz-ondas i { transform: scaleY(.7); } .vz-pie .voz.oye { box-shadow: 0 0 0 9px rgba(239,68,68,.3); } }
 </style>
 <script id="vz-texto">
   // Entiende lo que dicta el vendedor (27/12/2026). Sin pantalla ni red: lo prueba pruebas/central_venta_voz.test.js.
@@ -168,7 +178,7 @@
     const SABOR = new Set('chocolate vainill coco fres pina nuez cajet zarzamor'.split(' '));
     const UNIDAD = /^(pz|pzas?|piezas?|ml|l|litros?)$/, BEBIDA = /^(coca|cola|sprite|fresca|fanta|leche|agua)$/;
 
-    const limpio = t => { let s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)[.](\d)/g, '$1·$2').replace(/[,;.]/g, ' , ').replace(/·/g, '.').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    const limpio = t => { let s = ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d)[.](\d)/g, '$1·$2').replace(/[,;.]/g, ' , ').replace(/·/g, '.').replace(/(\d)([a-z])/g, '$1 $2').replace(/[^a-z0-9., ]/g, ' ').replace(/\s+/g, ' ') + ' ';
       IGUAL.forEach(x => { s = s.replace(x[0], x[1]); }); return s.trim(); };
     const raiz = w => { if (/\d/.test(w)) return w; let r = w; if (/[aeiou]ces$/.test(r)) r = r.slice(0, -3) + 'z'; else if (r.length > 4 && /[lrnd]es$/.test(r)) r = r.slice(0, -2); else if (r.length > 3 && /s$/.test(r)) r = r.slice(0, -1);
       return r.length >= 5 && /[ao]$/.test(r) ? r.slice(0, -1) : r; };
@@ -223,14 +233,16 @@
     }
 
     /**
-     * texto → acciones en orden: {t:'agregar'|'quitar', cod, n, alias} · {t:'duda', modo, frase, clave, n, opciones, conocida} · {t:'noesta', frase} · {t:'ultimo'} · {t:'limpiar'} · {t:'grabar', metodo}
+     * texto → acciones en orden: {t:'agregar'|'quitar', cod, n, alias} · {t:'duda', modo, frase, clave, n, opciones, conocida} · {t:'noesta', frase} · {t:'ultimo'} · {t:'limpiar'} · {t:'grabar', metodo, con}
      * o: { cat: preparar(...), alias: {clave: código}, carrito: [códigos], pendiente: cantidad tecleada antes de hablar }
      */
     function interpretar(texto, o) {
       let s = ' ' + limpio(texto) + ' '; const out = [];
       const corte = /\b(?:cancelar?|limpiar?|borrar?|eliminar?|quitar?)(?: (?:la|toda|toda la|esta))? (?:venta|cuenta|todo)\b|\bnueva venta\b|^ (?:cancelar?|limpiar?) $/g;
       if (corte.test(s)) { corte.lastIndex = 0; let fin = 0, m; while ((m = corte.exec(s))) fin = m.index + m[0].length; out.push({ t: 'limpiar' }); s = ' ' + s.slice(fin) + ' '; }
-      const metodo = (s.match(/\b(efectivo|transferencia|tarjeta)\b/) || [])[1];
+      const pg = s.match(/\b(?:paga|pagan|pago|cobrar?|cobrale|grabar?|guardar?|(?:en )?efectivo)\b.*$/), pagado = pg && pg[0].trim().split(/\s+/).every(esDinero) ? pago(pg[0]) : null, con = pagado && pagado.con >= 20 ? pagado.con : 0;   // «… y paga con un billete de 500»
+      if (con) s = s.slice(0, pg.index) + ' ';
+      const metodo = con ? 'efectivo' : (s.match(/\b(efectivo|transferencia|tarjeta)\b/) || [])[1];
       const cobro = /\b(?:grabar?|guardar?|cobrar?|cierra|cerrar|terminar?)(?: (?:la|esta))?(?: (?:venta|cuenta))?\b/g, cobra = !!metodo || cobro.test(s);
       cobro.lastIndex = 0;
       s = s.replace(cobro, ' , ').replace(/(?:\b(?:en|con|por|de) )?\b(?:efectivo|transferencia|tarjeta)\b/g, ' , ');
@@ -349,9 +361,45 @@
           else out.push({ t: 'duda', modo: sg.modo, frase, clave: x.q.join(' '), n, opciones: x.r.opciones, conocida: x.r.conocida });
         });
       });
-      if (cobra) out.push({ t: 'grabar', metodo: metodo ? metodo.toUpperCase() : '' });
+      if (cobra) out.push(Object.assign({ t: 'grabar', metodo: metodo ? metodo.toUpperCase() : '' }, con ? { con } : {}));
       return out;
     }
+    // ---- el cobro platicado (30/12/2026) ----
+    const CIENTOS = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
+    const PIEZA = /^(billetes?|monedas?|piezas?)$/, UNO = /^(un|uno|una|otro|otra)$/;
+    const esDinero = w => /^\d+([.]\d+)?$/.test(w) || w in NUM || w in CIENTOS || PIEZA.test(w) || /^(mil|,|y|de|del|con|en|la|el|me|venta|cuenta|pesos?|centavos?|efectivo|paga|pagan|pago|cobrar?|cobrale|grabar?|guardar?|por favor|porfavor)$/.test(w);
+    /** Una cantidad de dinero desde t[i]: «500», «ciento cincuenta y dos», «dos mil». */
+    function cifra(t, i) {
+      if (/^\d+([.]\d+)?$/.test(t[i] || '')) return t[i + 1] === 'mil' ? { v: Number(t[i]) * 1000, k: 2 } : { v: Number(t[i]), k: 1 };
+      let v = 0, k = 0, piso = 1e9;
+      for (;;) {
+        const w = t[i + k];
+        if (w === 'mil' && !k) { v = 1000; piso = 1000; k++; continue; }
+        if (CIENTOS[w] && piso > 100) { v += CIENTOS[w]; piso = 100; k++; continue; }
+        if (w === 'y' && piso === 10 && NUM[t[i + k + 1]] < 10 && t[i + k + 2] !== 'de' && !PIEZA.test(t[i + k + 2] || '')) { v += NUM[t[i + k + 1]]; k += 2; break; }
+        const x = NUM[w]; if (!x || x > 99 || piso <= 10 || (UNO.test(w) && !v)) break;
+        v += x; k++; if (x >= 20 && x % 10 === 0) { piso = 10; continue; } break;
+      }
+      if (k && v < 1000 && t[i + k] === 'mil') { const r = cifra(t, i + k + 1), mas = r && r.v < 1000 ? r : { v: 0, k: 0 }; return { v: v * 1000 + mas.v, k: k + 1 + mas.k }; }
+      return k ? { v, k } : null;
+    }
+    /** Lo que se contesta al cobrar: con qué paga, con cuánto, y sí o no. «Dos billetes de 200» son 400. */
+    function pago(texto) {
+      const s = ' ' + limpio(texto) + ' '; let t = s.trim().split(/\s+/).filter(w => w && w !== ','), con = 0;
+      const metodo = /\b(transfer|transferencia|transfiere|transfirio|deposito|spei)\b/.test(s) ? 'TRANSFERENCIA' : /\b(tarjeta|terminal|credito|debito)\b/.test(s) ? 'TARJETA' : /\b(efectivo|cash)\b/.test(s) ? 'EFECTIVO' : '';
+      const p = Math.max(...['paga', 'pagan', 'pago', 'da', 'dan', 'dio'].map(w => t.lastIndexOf(w))); if (p >= 0 && t.slice(p).some((w, i) => cifra(t, p + i))) t = t.slice(p + 1);   // «son 123 y paga con 200»: cuenta el 200
+      if (!/\bcambio\b/.test(s)) for (let i = 0; i < t.length; i++) {
+        const c = cifra(t, i); if (!c) continue;
+        let j = i + c.k; const j0 = j; if (PIEZA.test(t[j] || '')) j++; if (t[j] === 'de') j++;
+        const d = j > j0 && c.v <= 20 ? cifra(t, j) : null;
+        if (d) { con += c.v * d.v; i = j + d.k - 1; } else { con += /^centavos?$/.test(t[i + c.k] || '') ? c.v / 100 : c.v; i += c.k - 1; }
+      }
+      return { metodo, con: con > 0 && con <= 20000 ? con : 0, exacto: /\b(exact[oa]|justo|cabal|completo|sin cambio)\b/.test(s),
+        si: /\b(si|sip|ok|okay|okey|claro|correcto|listo|sale|dale|adelante|perfecto|asi es|esta bien|graba|grabar|grabala|guarda|guardar|guardala|cobrala)\b/.test(s), no: /\b(no|nel|mal|incorrecto)\b/.test(s), graba: /\b(graba|grabar|grabala|guarda|guardar|guardala|cobrala)\b/.test(s),
+        salir: /\b(cancela|cancelar|regresa|regresar|espera|esperame|seguir|sigue)\b/.test(s), venta: /\b(agrega|agregar|agregale|ponle|anade|quita|quitar|quitale)\b/.test(s) };
+    }
+    const pagoSirve = p => !!(p.metodo || p.con || p.exacto || p.si || p.no || p.salir || p.venta);
+
     /** Junta los pedazos que se dictaron con pausas. "conchas 4" y pausa: el 4 ya es de las conchas. */
     const juntar = l => l.filter(Boolean).reduce((s, x) => { if (!s) return x; const t = limpio(s.split(' , ').pop()).split(' '); return s + (t.length > 1 && numeroEn(t, t.length - 1) && !numeroEn(t, 0) ? ' , ' : ' ') + x; }, '');
     /** De varias versiones de lo que oyó el celular, la que deja menos dudas. */
@@ -371,7 +419,7 @@
       const sabor = d.clave.split(' ').length === 1 && op.every(p => p.w[0] === op[0].w[0] && p.w.length > 1 && p.w.slice(1).every(x => SABOR.has(x)));
       return sabor ? '¿' + f + ' de qué sabor?' : f + ', ¿cuál? Selecciona de la lista';
     };
-    return { preparar, interpretar, mejor, juntar, clave, dinero, pregunta, buscar: (t, cat) => { const q = palabras(limpio(t).split(' ')); if (!q.length) return cat.map(p => p.cod); const r = buscar(q, cat); return r.cod ? [r.cod].concat(cat.filter(p => p.cod !== r.cod && q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod)) : cat.filter(p => q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod); } };
+    return { preparar, interpretar, pago, pagoSirve, mejor, juntar, clave, dinero, pregunta, buscar: (t, cat) => { const q = palabras(limpio(t).split(' ')); if (!q.length) return cat.map(p => p.cod); const r = buscar(q, cat); return r.cod ? [r.cod].concat(cat.filter(p => p.cod !== r.cod && q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod)) : cat.filter(p => q.every(w => p.w.some(x => x.startsWith(w) || parecido(w, x)))).map(p => p.cod); } };
   })();
 </script>
 <script>
@@ -387,7 +435,7 @@
     const lee = (k, def) => { try { const x = localStorage.getItem(llave(k)); return x ? JSON.parse(x) : k in mem ? mem[k] : def; } catch (e) { return k in mem ? mem[k] : def; } };
     const pon = (k, v) => { mem[k] = v; try { localStorage.setItem(llave(k), JSON.stringify(v)); return true; } catch (e) { return false; } };
     const dia = () => { const d = new Date(Date.now() - 3 * 3600000), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
-    let base = null, cat = [], v = { lineas: [] }, teclas = '', oido = '', oyendo = null, dudas = [], hoja = null, cobro = null, previo = null, notaT = 0, enviando = false, reloj = 0, nueva = '', diciendo = null, hablaT = 0, despierta = false, dicho = 0, cambioDicho = 0, cambioT = 0, aviso = '';
+    let base = null, cat = [], v = { lineas: [] }, oido = '', oyendo = null, dudas = [], hoja = null, cobro = null, previo = null, notaT = 0, enviando = false, reloj = 0, nueva = '', diciendo = null, hablaT = 0, hablaTope = 0, cobroPendiente = null, despierta = false, dicho = 0, cambioDicho = 0, cambioT = 0, aviso = '';
 
     const prod = c => cat.find(p => p.cod === c);
     const total = () => v.lineas.reduce((s, l) => s + l.n * prod(l.cod).precio, 0), piezas = () => v.lineas.reduce((s, l) => s + l.n, 0);
@@ -402,7 +450,7 @@
     }
     async function abrir() {
       const c = lee('carrito', null); v = { lineas: c && Date.now() - c.t < 6 * 3600000 ? c.lineas : [], punto: '' };
-      teclas = ''; oido = ''; hoja = null; dudas = []; dicho = 0; aviso = '';
+      oido = ''; hoja = null; dudas = []; dicho = 0; aviso = '';
       const guardada = lee('base', null);
       if (guardada) { usar(guardada); marco(); } else api.vista('Calculadora de venta', '<div class="cargando" id="vz_carga"><div class="giro"></div>Abriendo…</div>');
       try {
@@ -421,71 +469,76 @@
     const tecla = (k, t, c) => '<button data-a="tecla" data-v="' + k + '"' + (c ? ' class="' + c + '"' : '') + '>' + t + '</button>';
     function marco() {
       api.pantalla('<div class="vz" id="vz"><div class="vz-cab"><button data-a="atras" aria-label="Regresar"><i class="fa-solid fa-arrow-left"></i></button><button class="vz-punto" data-a="puntos" id="vz_punto"></button><span class="vz-hora" id="vz_hora"></span><button data-a="ventas" aria-label="Mis ventas de hoy"><i class="fa-solid fa-receipt"></i></button></div>' +
-        '<div id="vz_aviso"></div><div class="vz-lista" id="vz_lista"></div><div class="vz-total"><span id="vz_piezas"></span><b id="vz_total" aria-live="polite"></b></div>' +
-        '<div class="vz-oido"><span id="vz_oido"></span>' + (HABLA ? '<button data-a="bocina" id="vz_bocina" aria-label="Voz de la calculadora"></button>' : '') + '<button data-a="escribir" aria-label="Escribir la venta"><i class="fa-solid fa-keyboard"></i></button></div>' +
-        '<div class="vz-tec">' + tecla(7, 7) + tecla(8, 8) + tecla(9, 9) + tecla('b', '<i class="fa-solid fa-delete-left"></i>', 'op" aria-label="Borrar número') + tecla(4, 4) + tecla(5, 5) + tecla(6, 6) + '<button class="mas" data-a="mas"><i class="fa-solid fa-plus"></i><br>Agregar<br>producto</button>' +
-        tecla(1, 1) + tecla(2, 2) + tecla(3, 3) + tecla('c', 'C', 'op') + tecla(0, 0) + tecla('x', '×', 'op') + '</div>' +
-        '<div class="vz-pie"><button data-a="limpiar" id="vz_limpiar">Limpiar venta</button><button class="voz" data-a="voz" id="vz_voz" aria-label="Dictar la venta"><i class="fa-solid fa-microphone"></i></button><button class="grabar" data-a="cobrar" id="vz_grabar">Grabar venta</button></div><div id="vz_hoja"></div><div id="vz_nota"></div></div>', regresar);
+        '<div id="vz_aviso"></div><div class="vz-barra" id="vz_barra"><span id="vz_piezas"></span><button data-a="limpiar">Limpiar venta</button></div><div class="vz-lista" id="vz_lista"></div>' +
+        '<div class="vz-consola"><div class="vz-total"><div><span>Total</span><b id="vz_total" aria-live="polite"></b></div><button class="grabar" data-a="cobrar" id="vz_grabar">Grabar venta</button></div>' +
+        '<div class="vz-oido"><div class="vz-ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span id="vz_oido"></span></div>' +
+        '<div class="vz-pie"><button class="vz-lado" data-a="mas"><i><i class="fa-solid fa-plus"></i></i>Agregar producto</button><button class="voz" data-a="voz" id="vz_voz" aria-label="Dictar la venta"><i class="fa-solid fa-microphone"></i></button>' + (HABLA ? '<button class="vz-lado" data-a="bocina" id="vz_bocina"></button>' : '<button class="vz-lado" data-a="escribir"><i><i class="fa-solid fa-keyboard"></i></i>Escribir</button>') + '</div></div><div id="vz_hoja"></div><div id="vz_nota"></div></div>', regresar);
       $('vz').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) hacer(b.dataset.a, b.dataset.v); else if (e.target.classList.contains('vz-fondo')) cerrarHoja(); });
       clearInterval(reloj); reloj = setInterval(hora, 5000); pintar();
     }
     function regresar() { if (hoja) return cerrarHoja(); if (oyendo) oyendo.abort(); callar(); clearInterval(reloj); api.inicio(); }
     function hora() { if ($('vz_hora')) $('vz_hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); else clearInterval(reloj); }
+    const renglon = (n, nombre, abajo, monto) => '<i>' + n + '</i><span>' + esc(nombre) + '<small>' + abajo + '</small></span><b>' + monto + '</b>';
     /** Lo que va entendiendo mientras se dicta: se ve en la lista, pero entra a la venta hasta que se cierra el micrófono. */
     function enVivo() {
-      const x = { html: '', n: 0, t: 0 }; if (!oyendo || !oido) return x;
+      const x = { html: '', n: 0, t: 0 }; if (!oyendo || oyendo.cobro || !oido) return x;
       VT.interpretar(oido, opciones()).forEach(a => {
-        if (a.t === 'agregar') { const p = prod(a.cod), k = a.n || 1; x.n += k; x.t += k * p.precio; x.html += '<div class="vz-r viva"><span>' + esc(p.nombre) + '</span><span>' + k + '</span><span>' + pesos(p.precio) + '</span><span>' + pesos(k * p.precio) + '</span></div>'; }
-        else if (a.t === 'duda' && a.frase && a.modo !== 'quitar') x.html += '<div class="vz-r viva"><span>¿' + esc(a.frase) + '?</span><span>' + (a.n || 1) + '</span><span></span><span></span></div>';
+        if (a.t === 'agregar') { const p = prod(a.cod), k = a.n || 1; x.n += k; x.t += k * p.precio; x.html += '<div class="vz-r viva">' + renglon(k, p.nombre, pesos(p.precio) + ' cada uno', pesos(k * p.precio)) + '</div>'; }
+        else if (a.t === 'duda' && a.frase && a.modo !== 'quitar') x.html += '<div class="vz-r viva">' + renglon(a.n || 1, '¿' + a.frase + '?', 'Al terminar eliges cuál', '') + '</div>';
       });
       return x;
     }
+    const corto = t => (t.length > 76 ? '…' + t.slice(-76).replace(/^\S*\s/, '') : t);   // lo último que se dictó es lo que importa ver
     function pintar() {
       if (!$('vz')) return;
       hora();
       $('vz_punto').innerHTML = '<small>' + esc(api.usuario.nombre) + '</small>' + (v.punto ? esc(v.punto) : 'Elige tu punto');
       const cola = lee('cola', []), malas = cola.filter(x => x.e).length;
       $('vz_aviso').innerHTML = cola.length ? '<button class="vz-aviso" data-a="enviar">' + (malas ? malas + (malas === 1 ? ' venta no se pudo' : ' ventas no se pudieron') + ' mandar: ' + esc(cola.find(x => x.e).e) : cola.length + (cola.length === 1 ? ' venta guardada' : ' ventas guardadas') + ' en este celular, por mandar') + '</button>' : '';
-      if ($('vz_bocina')) { const si = lee('bocina', true); $('vz_bocina').innerHTML = '<i class="fa-solid fa-volume-' + (si ? 'high' : 'xmark') + '"></i>'; $('vz_bocina').setAttribute('aria-pressed', si); }
+      if ($('vz_bocina')) { const si = lee('bocina', true); $('vz_bocina').innerHTML = '<i><i class="fa-solid fa-volume-' + (si ? 'high' : 'xmark') + '"></i></i>' + (si ? 'Voz prendida' : 'Voz apagada'); $('vz_bocina').setAttribute('aria-pressed', si); }
       const vivo = enVivo();
-      $('vz_lista').innerHTML = v.lineas.length || vivo.html ? '<div class="vz-r enc"><span>Descripción</span><span>Cant.</span><span>Precio U.</span><span>Total</span></div>' + v.lineas.map(l => { const p = prod(l.cod);
-        return '<button class="vz-r' + (l.cod === nueva ? ' nueva' : '') + '" data-a="linea" data-v="' + esc(l.cod) + '"><span>' + esc(p.nombre) + '</span><span>' + l.n + '</span><span>' + pesos(p.precio) + '</span><span>' + pesos(l.n * p.precio) + '</span></button>'; }).join('') + vivo.html
+      $('vz_lista').innerHTML = v.lineas.length || vivo.html ? v.lineas.map(l => { const p = prod(l.cod);
+        return '<button class="vz-r' + (l.cod === nueva ? ' nueva' : '') + '" data-a="linea" data-v="' + esc(l.cod) + '">' + renglon(l.n, p.nombre, pesos(p.precio) + ' cada uno', pesos(l.n * p.precio)) + '</button>'; }).join('') + vivo.html
         : oyendo ? '<div class="vz-vacia vz-escucha"><b>' + (oyendo.mudo ? 'Todavía no te oigo' : oyendo.listo ? 'Te escucho…' : 'Espera un momento…') + '</b>' + (oyendo.mudo ? 'Habla más cerca del celular. Si sigue igual, revisa que el micrófono no esté apagado.' : 'Di la venta completa. Al terminar toca «Listo».') + '</div>'
-        : '<div class="vz-vacia"><b>Toca el micrófono y dicta la venta</b>«2 conchas de vainilla y 3 conos rellenos»<br>o «conchas de vainilla 2, conos rellenos 3»</div>';
-      const n = piezas() + vivo.n; $('vz_piezas').textContent = n + (n === 1 ? ' pieza' : ' piezas'); $('vz_total').textContent = pesos(total() + vivo.t);
+        : '<div class="vz-vacia"><b>Toca el micrófono y dicta la venta</b>«2 conchas de vainilla y 3 conos rellenos»</div>';
+      const n = piezas() + vivo.n; $('vz_piezas').textContent = n + (n === 1 ? ' pieza' : ' piezas'); const suma = pesos(total() + vivo.t); $('vz_total').textContent = suma; $('vz_total').className = suma.length > 7 ? 'largo' : ''; $('vz_barra').hidden = !n && !vivo.html;
       if (vivo.html) $('vz_lista').scrollTop = 1e6;
-      const m = teclas.split('x'), o = $('vz_oido'); o.className = teclas ? 'num' : '';
-      o.textContent = teclas ? m[0] + (m.length > 1 ? ' × clave ' + m[1] : '') : oyendo ? oido || (oyendo.listo ? 'Te escucho… al terminar toca «Listo»' : 'Abriendo el micrófono…') : oido;
-      if ($('vz_voz').classList.toggle('oye', !!oyendo) !== !!$('vz_voz').querySelector('b')) $('vz_voz').innerHTML = oyendo ? '<b>Listo</b>' : '<i class="fa-solid fa-microphone"></i>'; $('vz_limpiar').disabled = $('vz_grabar').disabled = !v.lineas.length && !oyendo;
+      $('vz').classList.toggle('listo', !!(oyendo && oyendo.listo));
+      $('vz_oido').textContent = !oyendo ? (oido ? 'Oí: «' + corto(oido) + '»' : '') : oido ? corto(oido) : oyendo.listo ? 'Al terminar toca «Listo»' : 'Abriendo el micrófono…';
+      if ($('vz_voz').classList.toggle('oye', !!oyendo) !== !!$('vz_voz').querySelector('b')) $('vz_voz').innerHTML = oyendo ? '<b>Listo</b>' : '<i class="fa-solid fa-microphone"></i>'; $('vz_grabar').disabled = !v.lineas.length && !oyendo; pintaPlatica();
     }
     function nota(t, deshacer) {
       if (!$('vz_nota')) return;
       $('vz_nota').innerHTML = '<div class="vz-nota' + (hoja ? ' arriba' : '') + '" role="status"><span>' + esc(t) + '</span>' + (deshacer ? '<button data-a="deshacer">Deshacer</button>' : '') + '</div>';
       clearTimeout(notaT); notaT = setTimeout(() => { if ($('vz_nota')) $('vz_nota').innerHTML = ''; }, deshacer ? 7000 : 4000);
     }
-    function mostrarHoja(html, alCerrar) { hoja = { alCerrar }; $('vz_nota').innerHTML = ''; $('vz_hoja').innerHTML = '<div class="vz-fondo"><div class="vz-hoja" role="dialog" aria-modal="true">' + html + '</div></div>'; }
-    function cerrarHoja(sinAviso) { const h = hoja; hoja = null; if ($('vz_hoja')) $('vz_hoja').innerHTML = ''; if (h && h.alCerrar && !sinAviso) h.alCerrar(); }
+    function mostrarHoja(html, alCerrar, alta) { sinOirCobro(); hoja = { alCerrar }; $('vz_nota').innerHTML = ''; $('vz_hoja').innerHTML = '<div class="vz-fondo"><div class="vz-hoja' + (alta ? ' alta' : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>'; }
+    function sinOirCobro() { if (oyendo && oyendo.cobro) oyendo.abort(); }
+    function cerrarHoja(sinAviso) { const h = hoja; hoja = null; sinOirCobro(); if (h && h.cobro) callar(); if ($('vz_hoja')) $('vz_hoja').innerHTML = ''; if (h && h.alCerrar && !sinAviso) h.alCerrar(); }
 
     // ---------- habla (29/12/2026) ----------
     // Nunca con el micrófono abierto: se oiría a sí misma. Si el celular no tiene voz en español se queda callada; todo sale también en pantalla.
     const HABLA = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
     const espanol = () => { const l = HABLA.getVoices(), mx = l.filter(x => /^es[-_]MX/i.test(x.lang)); return { no: l.length > 0 && !l.some(x => /^es/i.test(x.lang)), voz: mx.find(x => /paulina|google|sabina/i.test(x.name)) || (mx.length ? null : l.find(x => /^es[-_](US|419)/i.test(x.lang)) || l.find(x => /^es/i.test(x.lang))) }; };
-    function callar() { clearTimeout(hablaT); clearTimeout(cambioT); if (!HABLA) return; if (HABLA.speaking || HABLA.pending) HABLA.cancel(); diciendo = null; }
-    function decir(t) {
-      if (!HABLA) return;
-      callar(); if (!lee('bocina', true)) return;
+    function callar() { clearTimeout(hablaT); clearTimeout(hablaTope); clearTimeout(cambioT); if (!HABLA) return; if (HABLA.speaking || HABLA.pending) HABLA.cancel(); diciendo = null; }
+    /** luego: lo que sigue al terminar de hablar (abrir el micrófono en el cobro). Algunos celulares no avisan que terminaron: por eso hay un tope. */
+    function decir(t, luego) {
+      const sigue = ms => { if (luego) hablaT = setTimeout(luego, ms); };
+      if (!HABLA) return sigue(150);
+      callar(); if (!lee('bocina', true)) return sigue(150);
       hablaT = setTimeout(() => {   // un respiro para que el celular suelte el micrófono
         if (oyendo || !$('vz') || document.hidden) return;
-        const e = espanol(); if (e.no) return;
-        const u = new SpeechSynthesisUtterance(t), fin = () => { if (diciendo === u) diciendo = null; };
+        const e = espanol(); if (e.no) return sigue(0);
+        const u = new SpeechSynthesisUtterance(t), fin = () => { if (diciendo !== u) return; diciendo = null; clearTimeout(hablaTope); sigue(350); };   // 350 ms: que no se oiga a sí misma
         u.lang = e.voz ? e.voz.lang.replace('_', '-') : 'es-MX'; if (e.voz) u.voice = e.voz; u.onend = u.onerror = fin;
         diciendo = u; HABLA.speak(u);
+        if (luego) hablaTope = setTimeout(() => { if (diciendo === u) { fin(); HABLA.cancel(); } }, 3000 + t.length * 110);
       }, 250);
     }
     function decirTotal(antes) { dicho = total(); decir((antes || '') + 'Son ' + VT.dinero(dicho)); }
     function decirCambio() { const c = Number(cobro && cobro.con) || 0, k = c - total(); if (k > 0) { cambioDicho = k; decir('Cambio: ' + VT.dinero(k)); } }
     // El iPhone sólo deja hablar si la primera vez fue al tocar la pantalla. Los toques del micrófono (abrir o «Listo») no se usan: le quitarían el sonido. Se corta pronto para que no se quede ocupando el audio.
-    document.addEventListener('click', e => { if (despierta || !HABLA || !IPHONE || oyendo || (e.target.closest && e.target.closest('[data-a="voz"]'))) return; despierta = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-MX'; HABLA.speak(u); setTimeout(() => { if (!diciendo && !oyendo && (HABLA.speaking || HABLA.pending)) HABLA.cancel(); }, 400); }, true);
+    document.addEventListener('click', e => { if (despierta || !HABLA || !IPHONE || oyendo || (e.target.closest && e.target.closest('[data-a="voz"],[data-a="contestar"]'))) return; despierta = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-MX'; HABLA.speak(u); setTimeout(() => { if (!diciendo && !oyendo && (HABLA.speaking || HABLA.pending)) HABLA.cancel(); }, 400); }, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden) callar(); });
 
     // ---------- lo que se dicta ----------
@@ -496,7 +549,7 @@
       nueva = cod;
     }
     function quitar(cod, n) { const l = v.lineas.find(x => x.cod === cod); if (!l) return; if (n && n < l.n) l.n -= n; else v.lineas = v.lineas.filter(x => x !== l); }
-    const opciones = () => ({ cat, alias: alias(), carrito: v.lineas.map(l => l.cod), pendiente: Number(teclas.split('x')[0]) || null });
+    const opciones = () => ({ cat, alias: alias(), carrito: v.lineas.map(l => l.cod) });
     function aplicar(r) {
       foto(); oido = r.texto; v.dictado = ((v.dictado ? v.dictado + ' | ' : '') + r.texto).slice(0, 500);
       let quito = false, cobra = null; const noEsta = [];
@@ -509,19 +562,19 @@
         else if (a.t === 'duda') dudas.push(a);
         else if (a.t === 'grabar') cobra = a;
       });
-      teclas = ''; guardaV(); pintar();
+      guardaV(); pintar();
       if ($('vz_lista')) $('vz_lista').scrollTop = 1e6;
       aviso = !r.acciones.length ? 'No entendí ningún producto. ' : noEsta.length ? 'No está en la venta: ' + noEsta.join(', ') + '. ' : quito ? 'Listo, se quitó. ' : '';
       if (!r.acciones.length) nota('No entendí ningún producto. Intenta otra vez.');
       else if (noEsta.length) nota('No está en la venta: ' + noEsta.join(', '));
       else if (quito) nota('Listo, se quitó.', true);
-      if (cobra) v.cobrar = cobra.metodo || true;
+      if (cobra) v.cobrar = cobra;
       if (!r.acciones.length && !v.cobrar) { decir(aviso + 'Intenta otra vez'); aviso = ''; return; }
       siguienteDuda();
     }
     function siguienteDuda() {
       const d = dudas[0];
-      if (!d) { if (v.lineas.length) decirTotal(aviso); else if (aviso) decir(aviso); aviso = ''; if (v.cobrar && v.lineas.length) cobrar(v.cobrar === true ? '' : v.cobrar); v.cobrar = null; return; }
+      if (!d) { const c = v.cobrar, a = aviso; v.cobrar = null; aviso = ''; if (c && v.lineas.length) cobrar(c.metodo, c.con, a); else if (v.lineas.length) decirTotal(a); else if (a) decir(a); return; }
       mostrarHoja('<h3>' + (d.conocida ? '¿Cuál «' + esc(d.frase) + '»?' : 'No conozco «' + esc(d.frase) + '»') + '</h3><p>' + (d.modo === 'quitar' ? 'Elige cuál quitas.' : (d.n || 1) + (d.n > 1 ? ' piezas' : ' pieza') + (d.conocida ? '' : '. Elige qué pan es y lo recuerdo para la próxima.')) + '</p>' +
         (oido ? '<p>Oí: «' + esc(oido) + '»</p>' : '') + d.opciones.map(c => '<button class="vz-op" data-a="duda" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') +
         (d.modo === 'quitar' ? '' : '<button class="vz-op centro" data-a="dudaotro">Buscar otro producto</button>') + '<button class="vz-op rojo" data-a="omitir">No agregar</button>', () => { dudas.shift(); siguienteDuda(); });
@@ -545,18 +598,20 @@
     const ANDROID = /Android/.test(navigator.userAgent), PAUSA = 5000;   // cuánto silencio aguanta antes de cerrarse solo
     // Se queda abierto entre producto y producto: si el navegador corta en una pausa, se vuelve a abrir y junta los pedazos.
     // Se cierra al tocarlo, al decir "graba venta" o "cancela venta", o tras PAUSA de silencio.
-    function voz() {
+    function voz(paraCobro) {
       if (oyendo) { oyendo.stop(); return; }
       const R = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!R) return escribir('Este navegador no escucha directamente.');
       const hablaba = !!HABLA && (HABLA.speaking || HABLA.pending); callar();
       let r = null, vivo = false, cerrar = false, sordo = 0, abrio = false, fallas = 0, hecho = false, error = '', callado = 0, partes = [], tramo = [], paso = 'no abrió';
-      const mejor = l => (l.length > 1 ? VT.mejor(l, opciones()).texto : l[0] || '').trim(), texto = () => VT.juntar(partes.concat(tramo.map(mejor)));
+      const mejor = l => (l.length < 2 ? l[0] || '' : paraCobro ? l.find(x => VT.pagoSirve(VT.pago(x))) || l[0] : VT.mejor(l, opciones()).texto).trim(), texto = () => { const l = partes.concat(tramo.map(mejor)); return paraCobro ? l.filter(Boolean).join(' ') : VT.juntar(l); };
+      const contestado = () => { const p = VT.pago(texto()); return VT.pagoSirve(p) && (p.venta || !(p.con && p.con < total())); };   // «dos…» todavía no es la respuesta completa
       const esperar = ms => { clearTimeout(callado); callado = setTimeout(() => yo.stop(), ms); };
       const terminar = () => {
         if (hecho) return;
         hecho = true; clearTimeout(callado); clearTimeout(sordo); oyendo = null; if (!$('vz')) return;
         const t = texto(); oido = ''; pintar();
+        if (paraCobro) return oirCobro(t, error);
         if (t) return aplicar(VT.mejor([t], opciones()));
         if (IPHONE && /not-allowed|audio-capture|language/.test(error)) escribir('Para dictar en iPhone abre la página en Safari, permite el micrófono y activa el Dictado en Ajustes → General → Teclado.');
         else if (/not-allowed|audio-capture|language/.test(error)) escribir('El micrófono no está permitido en esta página.');
@@ -566,6 +621,7 @@
         else if (error !== 'aborted') { nota('No te escuché. Toca el micrófono e intenta otra vez.' + (api.ambiente === 'PRACTICA2' ? ' (código: ' + paso + (error ? ', ' + error : '') + ')' : '')); decir('No te escuché. Intenta otra vez'); }
       };
       const yo = {
+        cobro: !!paraCobro,
         stop: () => { cerrar = true; clearTimeout(callado); if (!vivo) return terminar(); setTimeout(terminar, 1500); try { r.stop(); } catch (e) { terminar(); } },
         abort: () => { hecho = true; clearTimeout(callado); clearTimeout(sordo); oyendo = null; try { r.abort(); } catch (e) { /* ya terminó */ } }
       };
@@ -575,7 +631,8 @@
         r.onresult = e => {
           if (hecho) return;
           clearTimeout(sordo); yo.mudo = false;
-          tramo = Array.from(e.results, x => (x.isFinal ? Array.from(x, a => a.transcript) : [x[0].transcript])); oido = texto(); pintar(); esperar(PAUSA);
+          tramo = Array.from(e.results, x => (x.isFinal ? Array.from(x, a => a.transcript) : [x[0].transcript])); oido = texto(); pintar(); esperar(!paraCobro ? PAUSA : contestado() ? 1500 : 2200);
+          if (paraCobro) { if (e.results[e.results.length - 1].isFinal && contestado()) yo.stop(); return; }
           if (e.results[e.results.length - 1].isFinal && VT.interpretar(oido, opciones()).some(a => a.t === 'grabar' || a.t === 'limpiar')) yo.stop();
         };
         r.onstart = () => { abrio = true; fallas = 0; if (!yo.listo) { yo.listo = true; pintar(); } if (paso === 'no abrió') paso = 'abrió'; };
@@ -585,13 +642,13 @@
           vivo = false; if (hecho) return;
           if (!abrio && !tramo.length && !error && ++fallas > 1) error = 'atorado';   // el navegador lo cierra sin abrirlo: insistir no sirve
           partes = partes.concat(tramo.map(mejor)); tramo = [];
-          if (cerrar || /not-allowed|audio-capture|language|network|aborted|atorado/.test(error)) return terminar();
+          if (cerrar || (paraCobro && contestado()) || /not-allowed|audio-capture|language|network|aborted|atorado/.test(error)) return terminar();
           error = ''; setTimeout(() => { if (!hecho && !cerrar) try { abrirlo(); } catch (e) { terminar(); } }, fallas ? 400 : 60);
         };
         r.start(); vivo = true;
       };
       oido = ''; oyendo = yo; esperar(8000); sordo = setTimeout(() => { yo.mudo = true; pintar(); }, 5000);
-      const abre = () => { if (hecho || cerrar) return; try { abrirlo(); pintar(); } catch (e) { yo.abort(); pintar(); escribir('No se pudo abrir el micrófono.'); } };
+      const abre = () => { if (hecho || cerrar) return; try { abrirlo(); pintar(); } catch (e) { yo.abort(); pintar(); if (paraCobro) oirCobro('', 'not-allowed'); else escribir('No se pudo abrir el micrófono.'); } };
       if (hablaba) { pintar(); setTimeout(abre, 350); } else abre();   // si estaba hablando, primero suelta la bocina
     }
     function escribir(motivo) {
@@ -599,39 +656,99 @@
       $('vz_txt').focus(); $('vz_txt').addEventListener('keydown', e => { if (e.key === 'Enter') hacer('leer'); });
     }
 
-    // ---------- teclado y catálogo ----------
-    function teclear(k) {
-      if (k === 'c') teclas = ''; else if (k === 'b') teclas = teclas.slice(0, -1); else if (k === 'x') { if (teclas && !teclas.includes('x')) teclas += 'x'; }
-      else if (teclas.split('x').pop().length < (teclas.includes('x') ? 5 : 3) && !(k === '0' && !teclas)) teclas += k;
-      pintar();
+    // ---------- catálogo y números ----------
+    /** Se busca por nombre o por clave; «3 x 105» es cantidad por clave. */
+    function encontrar(t) {
+      const m = t.trim().match(/^(?:(\d{1,3})\s*[x×*]\s*)?(\d{1,5})$/i), porClave = m ? cat.filter(p => String(Number(p.cod)).startsWith(String(Number(m[2])))).map(p => p.cod) : [];
+      return { n: m && m[1] ? Number(m[1]) || 1 : 1, cods: m ? porClave.sort((a, b) => Number(a) - Number(b)) : VT.buscar(t, cat) };
     }
-    function mas() {
-      const m = teclas.split('x');
-      if (m[1]) { const p = cat.find(x => Number(x.cod) === Number(m[1])); if (!p) return nota('No hay un producto con la clave ' + m[1] + '.'); foto(); agregar(p.cod, Number(m[0])); teclas = ''; guardaV(); return pintar(); }
-      buscador(Number(m[0]) || 1);
+    function buscador(deDuda) {
+      mostrarHoja('<h3>Agregar producto</h3><input id="vz_bus" autocomplete="off" placeholder="Busca por nombre o clave" aria-label="Buscar producto por nombre o clave"><div id="vz_res"></div>' + (deDuda ? '' : '<button class="vz-op centro" data-a="escribir"><span><i class="fa-solid fa-keyboard"></i>&nbsp; Escribir la venta completa</span></button>'), deDuda ? () => { dudas.shift(); siguienteDuda(); } : null, true);
+      const pinta = () => { const r = encontrar($('vz_bus').value); hoja.n = r.n; $('vz_res').scrollTop = 0; $('vz_res').innerHTML = r.cods.map(c => '<button class="vz-op" data-a="' + (deDuda ? 'duda' : 'elegir') + '" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') || '<p>No hay productos con ese nombre o clave.</p>'; };
+      $('vz_bus').addEventListener('input', pinta); pinta();
     }
-    function buscador(n, deDuda) {
-      mostrarHoja('<h3>Agregar producto</h3><p>' + n + (n === 1 ? ' pieza' : ' piezas') + '</p><input id="vz_bus" autocomplete="off" placeholder="Buscar" aria-label="Buscar producto"><div id="vz_res"></div>', deDuda ? () => { dudas.shift(); siguienteDuda(); } : null);
-      const pinta = () => { $('vz_res').innerHTML = VT.buscar($('vz_bus').value, cat).map(c => '<button class="vz-op" data-a="' + (deDuda ? 'duda' : 'elegir') + '" data-v="' + esc(c) + '"><span>' + esc(prod(c).nombre) + '</span><span>' + pesos(prod(c).precio) + '</span></button>').join('') || '<p>No hay productos con ese nombre.</p>'; };
-      $('vz_bus').addEventListener('input', pinta); pinta(); hoja.n = n;
+    /** Los números sólo salen aquí: para un pan que se agrega (nuevo) o para corregir uno de la venta. No cambia nada hasta confirmar. */
+    function cantidad(cod, n, nuevo) {
+      const l = nuevo ? null : v.lineas.find(x => x.cod === cod), p = prod(cod);
+      mostrarHoja('<h3>' + esc(p.nombre) + '</h3><p style="margin:0">' + pesos(p.precio) + ' cada uno</p><div class="vz-cant"><button data-a="menos" id="vz_menos" aria-label="Una menos">−</button><b id="vz_n" aria-live="polite"></b><button data-a="uno" aria-label="Una más">+</button></div>' +
+        '<div class="vz-tec">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => tecla(k, k)).join('') + tecla('c', 'C', 'op" aria-label="Borrar el número') + tecla(0, 0) + tecla('b', '<i class="fa-solid fa-delete-left"></i>', 'op" aria-label="Borrar la última cifra') + '</div>' +
+        '<button class="vz-op fuerte" data-a="poner" id="vz_poner"></button>' + (nuevo ? '<button class="vz-op centro" data-a="mas">Elegir otro</button>' : '<button class="vz-op rojo" data-a="borrar" data-v="' + esc(cod) + '">Borrar de la venta</button>') +
+        (l && l.alias ? '<button class="vz-op centro" data-a="olvidar" data-v="' + esc(cod) + '">No era este pan: olvidar «' + esc(l.alias) + '»</button>' : ''));
+      Object.assign(hoja, { cod, nuevo, num: String(n), fresco: true }); pintaCantidad();
     }
-    function linea(cod) {
-      const l = v.lineas.find(x => x.cod === cod), p = prod(cod);
-      mostrarHoja('<h3>' + esc(p.nombre) + '</h3><p>' + pesos(p.precio) + ' cada uno</p><div class="vz-cant"><button data-a="menos" data-v="' + esc(cod) + '" aria-label="Una menos"' + (l.n < 2 ? ' disabled' : '') + '>−</button><b>' + l.n + '</b><button data-a="uno" data-v="' + esc(cod) + '" aria-label="Una más">+</button></div>' +
-        '<p style="text-align:center">¿Deseas borrar esta variedad?</p><button class="vz-op rojo" data-a="borrar" data-v="' + esc(cod) + '">Sí, borrar</button>' + (l.alias ? '<button class="vz-op centro" data-a="olvidar" data-v="' + esc(cod) + '">No era este pan: olvidar «' + esc(l.alias) + '»</button>' : '') + '<button class="vz-op centro" data-a="cerrar">Dejarla en la venta</button>');
+    function pintaCantidad() {
+      const n = Number(hoja.num) || 0;
+      $('vz_n').textContent = n; $('vz_menos').disabled = n < 2; $('vz_poner').disabled = !n; $('vz_poner').textContent = (hoja.nuevo ? 'Agregar ' : 'Dejar en ') + n + ' · ' + pesos(n * prod(hoja.cod).precio);
+    }
+    function teclear(k) {   // el primer número reemplaza la cantidad que ya estaba
+      if (k === 'c') hoja.num = ''; else if (k === 'b') hoja.num = hoja.num.slice(0, -1); else hoja.num = String(Number((hoja.fresco ? '' : hoja.num) + k)).slice(0, 3);
+      hoja.fresco = false; pintaCantidad();
+    }
+    function mover(d) { hoja.num = String(Math.min(999, Math.max(1, (Number(hoja.num) || 0) + d))); hoja.fresco = true; pintaCantidad(); }
+    function poner() {
+      const h = hoja, n = Number(h.num), l = v.lineas.find(x => x.cod === h.cod); if (!n) return;
+      foto(); if (l && !h.nuevo) { l.n = n; nueva = h.cod; } else agregar(h.cod, n);
+      guardaV(); cerrarHoja(); pintar(); if (h.nuevo) $('vz_lista').scrollTop = 1e6;
     }
 
     // ---------- cobrar y grabar ----------
-    function cobrar(metodo) { if (!v.punto) { puntos(true); return; } cobro = { metodo: metodo || '', con: '' }; cambioDicho = 0; pintaCobro(); if (total() !== dicho) decirTotal(); }
+    // Se platica: «¿Cómo paga?» → «con un billete de 500» → «Su cambio es de 377 pesos. ¿La grabo?» → «sí». Los botones siguen sirviendo; al tocar uno manda el dedo y se deja de preguntar.
+    const OYE = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function cobrar(metodo, con, antes) {
+      if (!v.punto) { cobroPendiente = [metodo, con, antes]; puntos(true); return; }
+      cobro = { metodo: metodo || '', con: con || '', platica: !!(OYE && HABLA && lee('bocina', true)), fallas: 0 }; cambioDicho = 0;
+      const son = (antes || '') + 'Son ' + VT.dinero(total()) + '. ';
+      if (OYE) preguntar(son); else { pintaCobro(); if (antes || total() !== dicho) decir(son); }
+      dicho = total();
+    }
+    function preguntar(antes) {
+      const este = cobro, t = total(), con = Number(este.con) || 0, k = Math.round((con - t) * 100) / 100; let q;
+      if (!este.metodo) { este.paso = 'como'; q = '¿Cómo paga?'; }
+      else if (este.metodo !== 'EFECTIVO') { este.paso = 'grabo'; q = 'Con ' + METODOS[este.metodo].toLowerCase() + '. ¿La grabo?'; }
+      else if (!con && !este.sinMonto) { este.paso = 'cuanto'; q = '¿Con cuánto paga?'; }
+      else if (con && k < 0) { este.paso = 'cuanto'; q = 'Faltan ' + VT.dinero(-k) + '. ¿Con cuánto paga?'; }
+      else { este.paso = 'grabo'; q = (k > 0 && con ? 'Ok, su cambio es de ' + VT.dinero(k) : con ? 'Ok, paga exacto' : 'En efectivo') + '. ¿La grabo?'; if (k > 0 && con) cambioDicho = k; }
+      este.pregunta = q; pintaCobro();
+      decir((antes || '') + q, () => { if (hoja && hoja.cobro === este && este.platica && !oyendo && !document.hidden) voz(true); });
+    }
+    /** Lo que contestó. Si dos veces seguidas no se entiende o no se oye, deja de preguntar y se sigue con los botones. */
+    function oirCobro(t, error) {
+      if (!hoja || hoja.cobro !== cobro) return;
+      const c = cobro, p = VT.pago(t), grabo = c.paso === 'grabo';
+      if (/not-allowed|audio-capture|language|network|atorado/.test(error || '') && !t) { c.platica = false; pintaPlatica(); return nota(error === 'network' ? 'La voz necesita internet. Elige en la pantalla.' : 'Toca «Contestar con la voz» o elige en la pantalla.'); }
+      if (t) v.dictado = ((v.dictado ? v.dictado + ' | ' : '') + t).slice(0, 500);
+      if (p.venta) { cerrarHoja(true); return aplicar(VT.mejor([t], opciones())); }
+      if (p.salir) { cerrarHoja(); return decir('Ok, sigue la venta'); }
+      const igual = (!p.metodo || p.metodo === c.metodo) && (!p.con || p.con === Number(c.con));
+      if (grabo && p.si && !p.no && igual) return grabar();
+      if (p.metodo && p.metodo !== 'EFECTIVO') { c.metodo = p.metodo; c.con = ''; }
+      else if (p.con || p.exacto) { c.metodo = 'EFECTIVO'; c.con = p.con || total(); }
+      else if (p.metodo) { c.metodo = 'EFECTIVO'; if (grabo) c.con = ''; c.sinMonto = p.graba; }
+      else if (grabo && p.no) { c.metodo = c.con = ''; c.sinMonto = false; }
+      else if (c.paso === 'cuanto' && p.graba && !Number(c.con)) c.sinMonto = true;
+      else {
+        if (++c.fallas < 2) return preguntar(t ? 'No entendí. ' : 'No te escuché. ');
+        c.fallas = 0; c.platica = false; pintaPlatica(); return decir('Elige en la pantalla');
+      }
+      c.fallas = 0; preguntar();
+    }
+    function pintaPlatica() {
+      const b = $('vz_platica'); if (!b) return; const oye = !!(oyendo && oyendo.cobro);
+      b.classList.toggle('oye', oye); $('vz_platica_t').textContent = !oye ? 'Contestar con la voz' : oido ? corto(oido) : oyendo.listo ? 'Te escucho…' : 'Abriendo el micrófono…';
+    }
+    function contestar() { if (oyendo) return oyendo.stop(); callar(); cobro.platica = true; cobro.fallas = 0; voz(true); }
+    const manda = f => { cobro.platica = false; callar(); f(); cobro.sinMonto = false; cobro.pregunta = ''; pintaCobro(); };   // se tocó un botón
     function pintaCobro() {
       const t = total(), con = Number(cobro.con) || 0, billetes = [50, 100, 200, 500].filter(b => b >= t).slice(0, 3);
-      mostrarHoja('<h3>Cobrar ' + pesos(t) + '</h3><p>' + esc(v.punto) + '</p><div class="vz-tres">' + Object.keys(METODOS).map(m => '<button class="vz-op" data-a="metodo" data-v="' + m + '" aria-pressed="' + (cobro.metodo === m) + '">' + METODOS[m] + '</button>').join('') + '</div>' +
+      mostrarHoja('<h3>Cobrar ' + pesos(t) + '</h3><p>' + esc(v.punto) + '</p>' + (OYE ? (cobro.pregunta ? '<p class="vz-pregunta" role="status">' + esc(cobro.pregunta) + '</p>' : '') + '<button class="vz-platica" data-a="contestar" id="vz_platica"><i class="fa-solid fa-microphone"></i><div class="vz-ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span id="vz_platica_t"></span></button>' : '') + '<div class="vz-tres">' + Object.keys(METODOS).map(m => '<button class="vz-op" data-a="metodo" data-v="' + m + '" aria-pressed="' + (cobro.metodo === m) + '">' + METODOS[m] + '</button>').join('') + '</div>' +
         (cobro.metodo === 'EFECTIVO' ? '<p style="margin:8px 0 6px">¿Con cuánto paga? (opcional)</p>' + (billetes.length ? '<div class="vz-tres">' + billetes.map(b => '<button class="vz-op" data-a="billete" data-v="' + b + '" aria-pressed="' + (con === b) + '">$' + b + '</button>').join('') + '</div>' : '') +
           '<input id="vz_con" type="number" inputmode="decimal" min="0" placeholder="Otra cantidad" aria-label="Con cuánto paga" value="' + esc(cobro.con) + '"><h3 id="vz_cambio" style="text-align:center;min-height:28px;margin-bottom:10px"></h3>' : '') +
         '<button class="vz-op fuerte" data-a="grabar"' + (cobro.metodo ? '' : ' disabled') + '>Grabar venta</button><button class="vz-op centro" data-a="cerrar">Seguir agregando</button>');
+      hoja.cobro = cobro; pintaPlatica();
+      if ($('vz_con')) $('vz_con').addEventListener('focus', () => { cobro.platica = false; sinOirCobro(); callar(); pintaPlatica(); });
       if ($('vz_con')) { $('vz_con').addEventListener('input', e => { cobro.con = e.target.value; cambio(); clearTimeout(cambioT); cambioT = setTimeout(decirCambio, 1000); }); cambio(); }
     }
-    function cambio() { const c = Number(cobro.con) || 0, t = total(); $('vz_cambio').textContent = !c ? '' : c < t ? 'Faltan ' + pesos(t - c) : 'Cambio: ' + pesos(c - t); }
+    function cambio() { const c = Number(cobro.con) || 0, t = total(); $('vz_cambio').textContent = !c ? '' : c === t ? 'Paga exacto' : c < t ? 'Faltan ' + pesos(t - c) : 'Cambio: ' + pesos(c - t); }
     function grabar() {
       if (!cobro || !cobro.metodo || !v.lineas.length) return;
       const con = cobro.metodo === 'EFECTIVO' ? Number(cobro.con) || 0 : 0, t = total();
@@ -679,16 +796,16 @@
 
     function hacer(a, x) {
       const cambia = f => { foto(); f(); guardaV(); pintar(); };
-      ({ atras: regresar, cerrar: () => cerrarHoja(), tecla: () => teclear(x), mas, voz, escribir: () => escribir(), puntos: () => puntos(), ventas, enviar: () => { pon('cola', lee('cola', []).map(y => ({ d: y.d }))); pintar(); enviar(); },
+      ({ atras: regresar, cerrar: () => cerrarHoja(), tecla: () => teclear(x), mas: () => buscador(), voz: () => voz(), escribir: () => escribir(), puntos: () => puntos(), ventas, enviar: () => { pon('cola', lee('cola', []).map(y => ({ d: y.d }))); pintar(); enviar(); },
         leer: () => { const t = $('vz_txt').value.trim(); if (!t) return; cerrarHoja(true); aplicar(VT.mejor([t], opciones())); },
         bocina: () => { const si = !lee('bocina', true); pon('bocina', si); pintar(); if (!si) { callar(); nota('Voz apagada.'); } else if (espanol().no) nota('Este celular no tiene voz en español: instálala en sus ajustes de texto a voz.'); else { nota('Voz prendida.'); decir('Voz prendida'); } },
         limpiar: () => { if (oyendo) oyendo.abort(); callar(); dicho = 0; oido = ''; cambia(() => { v.lineas = []; }); nota('Venta limpia.', true); },
         deshacer: () => { if (previo) { v.lineas = JSON.parse(previo); previo = null; guardaV(); pintar(); $('vz_nota').innerHTML = ''; } },
-        linea: () => linea(x), menos: () => { cambia(() => quitar(x, 1)); linea(x); }, uno: () => { cambia(() => agregar(x, 1)); linea(x); }, borrar: () => { cambia(() => quitar(x)); cerrarHoja(); nota('Se borró la variedad.', true); },
+        linea: () => cantidad(x, v.lineas.find(l => l.cod === x).n), menos: () => mover(-1), uno: () => mover(1), poner, borrar: () => { cambia(() => quitar(x)); cerrarHoja(); nota('Se borró la variedad.', true); },
         olvidar: () => { const l = v.lineas.find(y => y.cod === x); aprender(l.alias, ''); cambia(() => quitar(x)); cerrarHoja(); nota('Olvidado. Díctalo otra vez y elige el correcto.'); },
-        elegir: () => { const n = hoja.n; cambia(() => agregar(x, n)); teclas = ''; cerrarHoja(); pintar(); }, duda: () => { foto(); resolverDuda(x); }, dudaotro: () => { buscador(dudas[0].n || 1, true); }, omitir: () => cerrarHoja(),
-        cobrar: () => { if (oyendo) { v.cobrar = true; oyendo.stop(); } else cobrar(); }, metodo: () => { cobro.metodo = x; pintaCobro(); }, billete: () => { cobro.con = x; pintaCobro(); decirCambio(); }, grabar,
-        punto: () => { const sigue = hoja.alCobrar; v.punto = x; pon('punto', { dia: dia(), punto: x }); cerrarHoja(); pintar(); if (sigue) cobrar(); }, cancelar: () => cancelar(x), cancelarsi: () => cancelar(x, true) })[a]();
+        elegir: () => cantidad(x, hoja.n, true), duda: () => { foto(); resolverDuda(x); }, dudaotro: () => { buscador(true); }, omitir: () => cerrarHoja(),
+        cobrar: () => { if (oyendo) { v.cobrar = true; oyendo.stop(); } else cobrar(); }, metodo: () => manda(() => { cobro.metodo = x; }), billete: () => { manda(() => { cobro.con = x; }); decirCambio(); }, contestar, grabar,
+        punto: () => { const sigue = hoja.alCobrar; v.punto = x; pon('punto', { dia: dia(), punto: x }); cerrarHoja(); pintar(); if (sigue) cobrar(...(cobroPendiente || [])); cobroPendiente = null; }, cancelar: () => cancelar(x), cancelarsi: () => cancelar(x, true) })[a]();
     }
     window.addEventListener('online', enviar);
     setTimeout(enviar, 4000);   // lo que se quedó sin mandar la vez pasada
